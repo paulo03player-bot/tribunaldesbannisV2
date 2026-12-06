@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOSE COURT — Tribunal LoL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#101014;--panel:#1b1b23;--red:#b51e2b;--gold:#d5ae65;--text:#f4f0e9;--muted:#aaa6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#352025,#101014 65%);color:var(--text);font-family:Georgia,serif;min-height:100vh}
+header{text-align:center;padding:35px 15px 20px}h1{font-size:clamp(38px,8vw,66px);letter-spacing:7px;color:var(--gold);margin:0}.subtitle{letter-spacing:4px;color:#c5b9a7;font-size:12px;margin-top:8px}
+main{width:min(650px,92%);margin:20px auto 60px}.panel{background:linear-gradient(145deg,#24232b,#17171d);border:1px solid #554044;border-radius:12px;padding:25px;margin-bottom:18px;box-shadow:0 12px 35px #0007}
+h2{color:var(--gold);margin-top:0;font-size:23px}h3{color:var(--gold)}input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;border-radius:6px;border:1px solid #55464a;background:#101015;color:white;font-size:16px}
+textarea{min-height:100px;resize:vertical}label{color:#d5c9bb;font-size:14px}button{background:var(--red);color:white;border:0;padding:14px 18px;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+button:hover{filter:brightness(1.2)}button.secondary{background:#393943}button:disabled{opacity:.45;cursor:not-allowed}.gold{color:var(--gold)}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.player{padding:12px;background:#111117;border:1px solid #37343c;border-radius:6px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.seat{color:var(--gold);font-size:13px}
+.code{font-size:35px;letter-spacing:8px;text-align:center;color:var(--gold);font-weight:bold;padding:12px}.status{text-align:center;color:#e3c88e;padding:12px}
+.result{padding:15px;margin:12px 0;background:#111117;border-left:4px solid var(--red);border-radius:5px}.reason{font-size:14px;color:#c9c2b9;margin-top:8px;line-height:1.5}
+.defense{margin-top:12px;padding:13px;background:#242016;border:1px solid #8a7042;border-radius:6px}.defense-title{color:var(--gold);font-weight:bold;margin-bottom:7px}.defense-text{color:#eee4d2;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.event-card{padding:17px;margin:15px 0;background:linear-gradient(135deg,#30251b,#17171d);border:1px solid #8a7042;border-radius:8px}.event-name{color:var(--gold);font-size:18px;font-weight:bold;margin-bottom:8px}.event-description{font-size:14px;line-height:1.5;color:#e4ddd2}
+.char-count{text-align:right;font-size:12px;color:var(--muted)}footer{text-align:center;color:#777;font-size:12px;padding:20px}hr{border:0;border-top:1px solid #39343a;margin:20px 0}.timer{font-size:28px;text-align:center;color:var(--gold);font-weight:bold;padding:12px}
+</style></head>
+<body>
+<header><h1>LOSE COURT</h1><div class="subtitle">LE TRIBUNAL DES DÉFAITES</div></header>
+<main>
+<div id="loading" class="panel status">Ouverture du tribunal...</div>
+<section id="home" class="hidden">
+ <div class="panel"><h2>⚖️ Ouvrir un procès</h2><label>Ton pseudo de joueur</label><input id="hostName" maxlength="20" placeholder="Ex : Paul">
+ <label>Nom du procès</label><input id="trialTitle" maxlength="80" placeholder="Ex : Défaite classée catastrophique">
+ <div class="event-card"><div class="event-name">🎲 Tirage au sort du tribunal</div><div class="event-description">L'événement est tiré au sort par Supabase à l'ouverture. Les dix événements ont chacun 10 % de chances d'être sélectionnés, tribunal classique compris.</div></div>
+ <button id="createBtn">OUVRIR LE PROCÈS</button></div>
+ <div class="panel"><h2>Rejoindre le tribunal</h2><label>Ton pseudo</label><input id="joinName" maxlength="20" placeholder="Ton pseudo LoL"><label>Code du procès</label><input id="roomCode" maxlength="6" placeholder="ABC123"><button id="joinBtn">REJOINDRE</button></div>
+ <div class="panel"><h2>⚖️ Casier judiciaire</h2><p class="muted">Découvrez les statistiques et le classement des accusés.</p><button class="secondary" id="statsBtn">CONSULTER LES STATISTIQUES</button></div>
+ <div class="panel"><h2>📜 Archives du tribunal</h2><p class="muted">Consulte les anciens procès et leurs verdicts.</p><button class="secondary" id="historyBtn">CONSULTER L'HISTORIQUE</button></div>
+</section>
+<section id="history" class="hidden"><div class="panel"><h2>📜 Historique des procès</h2><div id="historyList"></div><button class="secondary" id="backHomeBtn">RETOUR À L'ACCUEIL</button></div></section>
+<section id="stats" class="hidden"><div class="panel"><h2>⚖️ Casier judiciaire</h2><p class="muted">Le classement officiel des habitués du tribunal.</p><div id="statsList"></div><button class="secondary" id="backStatsBtn">RETOUR À L'ACCUEIL</button></div></section>
+<section id="court" class="hidden">
+ <div class="panel"><h2 id="trialTitleDisplay">Procès en cours</h2><div class="muted">CODE DU TRIBUNAL</div><div class="code" id="codeDisplay"></div><button class="secondary" id="copyBtn">COPIER LE CODE</button><div class="status" id="trialStatus"></div>
+ <div class="event-card"><div class="event-name" id="eventNameDisplay"></div><div class="event-description" id="eventDescriptionDisplay"></div></div>
+ <div id="timerPanel" class="event-card hidden"><div class="event-name">⏱️ Tribunal express</div><div id="countdown" class="timer">01:00</div><div class="muted">Le président pourra prononcer le verdict à la fin du compte à rebours.</div></div></div>
+ <div class="panel"><h2>Les cinq accusés</h2><div id="playersList"></div><p class="muted">Le tribunal doit réunir cinq participants pour rendre son verdict.</p></div>
+ <div class="panel hidden" id="gracePanel"><h2>👑 Grâce présidentielle</h2><div id="graceContent"></div></div>
+ <div class="panel hidden" id="clownPanel"><h2>🤡 Erreur judiciaire : le Clown</h2><div id="clownContent"></div><div id="clownVoteArea" class="hidden"><label>Ton verdict</label><select id="clownVerdict"><option value="">Choisir...</option><option value="guilty">Coupable</option><option value="innocent">Innocent</option></select><label>Ton argument (obligatoire)</label><textarea id="clownArgument" maxlength="1000" placeholder="Explique pourquoi le Clown mérite — ou non — cette désignation."></textarea><button id="clownVoteBtn">DÉPOSER MON VERDICT</button><div id="clownVoteStatus" class="status"></div></div></div>
+ <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
+ <div id="reviseArea" class="hidden"><hr><h3>⚖️ Dernière chance</h3><p class="muted">Le décret t'autorise à modifier ton vote une seule fois.</p><button class="secondary" id="reviseBtn">MODIFIER MON VOTE</button><div id="reviseStatus" class="status"></div></div></div>
+ <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
+ <div class="panel hidden" id="resultsPanel"><h2>🔨 LE VERDICT EST TOMBÉ</h2><div id="clownResults"></div><div id="defensePanel"></div><div id="resultsList"></div></div>
+ <button class="secondary" id="leaveBtn">RETOUR À L'ACCUEIL</button>
+</section></main><footer>LOSE COURT — Toute défaite mérite un procès.</footer>
+<script>
+const SUPABASE_URL="https://muccolkuugkznuuupnxj.supabase.co";
+const SUPABASE_KEY="sb_publishable_ArgrcDXypuiO7eDuWf1Lpg_jDANGAr9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentTrial=null,currentCode=null,refreshTimer=null,countdownTimer=null;
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function asDate(v){if(!v)return null;const d=new Date(v);return Number.isNaN(d.getTime())?null:d}
+const themes={
+ teamfights:{name:"🎯 Teamfights catastrophiques",description:"Les accusations portent sur les combats d'équipe : mauvais engages, ultimes ratés, mauvaise coordination ou décisions collectives."},
+ objectifs:{name:"🐉 Objectifs abandonnés",description:"Gestion des dragons, du Héraut, du Baron et des tourelles : mauvais timings, objectifs oubliés et décisions contestables."},
+ positionnement:{name:"📍 Positionnement douteux",description:"Placement, déplacements, morts évitables et vision de la carte."},
+ draft:{name:"🎭 Draft suspect",description:"Choix de champions, compositions, synergies et matchups."},
+ ressources:{name:"🔮 Gestion des ressources",description:"Sorts d'invocateur, ultimes, mana, rappels et gestion des ressources."}
+};
+const events={
+ classic:["⚖️ Tribunal classique","Aucun effet spécial. Le tribunal fonctionne selon ses règles habituelles."],
+ mystery:["🕵️ Accusation mystère","Les votes restent secrets. Les pseudos des votants sont remplacés par « Témoin anonyme » lors du verdict."],
+ inverse:["🔄 Tribunal inversé","Le joueur qui reçoit le moins de votes remporte le tribunal."],
+ double:["⚔️ Double peine","Les deux joueurs les plus accusés sont condamnés. Une égalité au seuil peut conduire à plus de deux condamnations."],
+ express:["⏱️ Tribunal express","Le tribunal ne laisse que 60 secondes pour voter à partir de l'arrivée du cinquième participant."],
+ recidiviste:["📁 Récidiviste","Le tribunal désigne automatiquement le joueur ayant le plus lourd passé judiciaire parmi les participants."],
+ decret:["📜 Décret présidentiel","Le président impose une règle spéciale : Silence, Témoin de dernière minute ou Dernière chance."],
+ theme:["🎯 Procès à thème","Les accusations doivent respecter le thème imposé par le tribunal."],
+ grace:["👑 Grâce présidentielle","Le président désigne un joueur protégé, qui ne peut recevoir aucun vote."],
+ clown:["🤡 Erreur judiciaire : le Clown","Un joueur est désigné aléatoirement comme Clown. Les quatre autres décident s'il est coupable ou innocent et justifient leur verdict."]
+};
+const decreeText={silence:"🤫 Silence : le président ne peut pas voter. Quatre votes suffisent.",witness_last:"👁️ Témoin de dernière minute : le président doit voter après les quatre autres participants.",last_chance:"⏳ Dernière chance : chaque participant peut modifier son vote une seule fois."};
+function eventName(d){return d.event_type==="theme"?(themes[d.event_theme]?.name||events.theme[0]):(events[d.event_type]?.[0]||events.classic[0])}
+function eventDescription(d){
+ let s=events[d.event_type]?.[1]||events.classic[1];
+ if(d.event_type==="theme"&&themes[d.event_theme])s+="<br><br><strong>"+safe(themes[d.event_theme].name)+"</strong> — "+safe(themes[d.event_theme].description);
+ if(d.event_type==="decret"&&d.event_rule)s+="<br><br><strong>"+safe(decreeText[d.event_rule]||d.event_rule)+"</strong>";
+ return s;
+}
+async function start(){
+ const {data:s}=await db.auth.getSession();if(!s.session){const {error}=await db.auth.signInAnonymously();if(error){$("loading").textContent="Erreur de connexion : "+error.message;return}}
+ hide("loading");show("home");
+}
+async function createTrial(){
+ const nickname=$("hostName").value.trim(),title=$("trialTitle").value.trim()||"Nouvelle défaite";if(!nickname)return alert("Entre ton pseudo.");
+ // Le SQL tire lui-même l'événement. Les paramètres restent présents pour compatibilité avec la signature RPC.
+ const {data,error}=await db.rpc("create_trial_v2",{p_nickname:nickname,p_title:title,p_event_type:"classic",p_event_theme:null});
+ if(error)return alert(error.message);await enterTrial(data.room_code);
+}
+async function joinTrial(){
+ const nickname=$("joinName").value.trim(),code=$("roomCode").value.trim().toUpperCase();if(!nickname||!code)return alert("Remplis les deux champs.");
+ const {data,error}=await db.rpc("join_trial",{p_room_code:code,p_nickname:nickname});if(error)return alert(error.message);await enterTrial(data.room_code);
+}
+function stopTimers(){clearInterval(refreshTimer);clearInterval(countdownTimer);refreshTimer=null;countdownTimer=null}
+async function enterTrial(code){currentCode=code.toUpperCase();hide("home");hide("history");hide("stats");show("court");$("defensePanel").innerHTML="";$("resultsList").innerHTML="";$("clownResults").innerHTML="";await refreshTrial();clearInterval(refreshTimer);refreshTimer=setInterval(refreshTrial,3000)}
+async function chooseProtectedPlayer(){
+ const id=$("protectedSelect").value;if(!id)return alert("Choisis un joueur à protéger.");$("protectBtn").disabled=true;
+ const {error}=await db.rpc("set_trial_protected_player",{p_trial_id:currentTrial.trial_id,p_protected_player_id:id});
+ if(error){alert(error.message);$("protectBtn").disabled=false;return}await refreshTrial();
+}
+function renderGrace(d,players){
+ if(d.event_type!=="grace"||d.status==="finished"){hide("gracePanel");return}show("gracePanel");
+ if(d.protected_player_id){$("graceContent").innerHTML=`<p class="event-description"><strong class="gold">${safe(d.protected_player_nickname||"Joueur protégé")}</strong> bénéficie de la Grâce présidentielle. Il ne peut pas être ciblé.</p>`;return}
+ if(players.length<5){$("graceContent").innerHTML='<p class="muted">Le président pourra choisir le joueur protégé lorsque les cinq participants seront réunis.</p>';return}
+ if(!d.is_host){$("graceContent").innerHTML='<p class="status">Le président doit encore désigner le joueur protégé. Les votes sont suspendus.</p>';return}
+ const old=$("protectedSelect")?.value||"";
+ $("graceContent").innerHTML=`<p class="event-description">Choisis le joueur qui bénéficiera de ta grâce avant le début des votes.</p><label>Joueur protégé</label><select id="protectedSelect"><option value="">Choisir un joueur...</option>${players.map(p=>`<option value="${p.id}">${safe(p.nickname)}</option>`).join("")}</select><button id="protectBtn">ACCORDER LA GRÂCE</button>`;
+ if(players.some(p=>p.id===old))$("protectedSelect").value=old;$("protectBtn").onclick=chooseProtectedPlayer;
+}
+function renderClown(d){
+ if(d.event_type!=="clown"){hide("clownPanel");return}show("clownPanel");
+ $("clownContent").innerHTML=`<p class="event-description">Le tribunal a désigné <strong class="gold">${safe(d.special_player_nickname||"En attente du tirage")}</strong> comme Clown par erreur judiciaire. Les quatre autres participants doivent décider s'il mérite cette désignation.</p><p class="muted">Verdicts déposés : ${Number(d.clown_vote_count||0)}/4</p>`;
+ const can=d.status!=="finished"&&d.players?.length===5&&d.special_player_id!==d.my_player_id&&!d.my_has_clown_voted;
+ if(can){show("clownVoteArea");$("clownVoteBtn").disabled=false;$("clownVoteStatus").textContent=""}else{hide("clownVoteArea");if(d.my_player_id===d.special_player_id)$("clownContent").innerHTML+='<p class="status">Tu es le Clown désigné : tu ne votes pas sur ton propre cas.</p>';else if(d.my_has_clown_voted)$("clownContent").innerHTML+='<p class="status">Ton verdict a été enregistré.</p>'}
+}
+function updateCountdown(d){
+ const deadline=asDate(d.vote_deadline);if(d.event_type!=="express"||d.status==="finished"||!deadline){hide("timerPanel");clearInterval(countdownTimer);return}
+ show("timerPanel");const tick=()=>{const left=Math.max(0,Math.ceil((deadline.getTime()-Date.now())/1000));$("countdown").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left===0)clearInterval(countdownTimer)};
+ clearInterval(countdownTimer);tick();countdownTimer=setInterval(tick,500);
+}
+async function refreshTrial(){
+ if(!currentCode)return;const {data:d,error}=await db.rpc("get_trial_state",{p_room_code:currentCode});if(error){$("trialStatus").textContent=error.message;return}currentTrial=d;
+ $("codeDisplay").textContent=d.room_code;$("trialTitleDisplay").textContent=d.title||"Procès en cours";$("eventNameDisplay").textContent=eventName(d);$("eventDescriptionDisplay").innerHTML=eventDescription(d);
+ const finished=d.status==="finished",players=d.players||[],gracePending=d.event_type==="grace"&&!d.protected_player_id,clown=d.event_type==="clown";
+ updateCountdown(d);renderGrace(d,players);renderClown(d);
+ $("trialStatus").textContent=finished?"PROCÈS TERMINÉ — VERDICT PRONONCÉ":players.length+"/5 participants — "+(clown?"Vote du Clown":gracePending?"En attente de la grâce présidentielle":d.my_has_voted?"Vote enregistré":"En attente de ton vote");
+ $("playersList").innerHTML=players.map(p=>{let tag=p.id===d.my_player_id?"TOI":"PARTICIPANT";if(p.id===d.protected_player_id)tag="👑 PROTÉGÉ";if(p.id===d.special_player_id&&d.event_type==="recidiviste")tag="📁 RÉCIDIVISTE";if(p.id===d.special_player_id&&clown)tag="🤡 CLOWN";return `<div class="player"><span>${safe(p.seat)}. ${safe(p.nickname)}</span><span class="seat">${tag}</span></div>`}).join("");
+ const sel=$("targetSelect"),old=sel.value;sel.innerHTML='<option value="">Choisir un joueur...</option>'+players.filter(p=>p.id!==d.my_player_id&&p.id!==d.protected_player_id).map(p=>`<option value="${p.id}">${safe(p.nickname)}</option>`).join("");if(players.some(p=>p.id===old&&p.id!==d.protected_player_id))sel.value=old;
+ if(finished){hide("votingPanel");hide("hostPanel");show("resultsPanel");hide("timerPanel");if(clown){$("resultsList").innerHTML="";renderClownResults(d.clown_results||[],d.clown_verdict,d.special_player_nickname)}else{hide("clownResults");renderResults(d.results||[],d.event_type)}renderDefense(d.my_can_defend,d.my_defense);return}
+ hide("resultsPanel");
+ if(clown)hide("votingPanel");else{
+  show("votingPanel");const silence=d.event_type==="decret"&&d.event_rule==="silence"&&d.is_host,witness=d.event_type==="decret"&&d.event_rule==="witness_last"&&d.is_host,deadline=asDate(d.vote_deadline),expired=d.event_type==="express"&&deadline&&Date.now()>=deadline.getTime();
+  const disabled=gracePending||players.length!==5||d.my_has_voted||silence||expired;$("voteBtn").disabled=!!disabled;$("targetSelect").disabled=!!disabled;$("reason").disabled=!!disabled;
+  $("votingInstructions").textContent=d.event_type==="mystery"?"Ton vote et ton identité de témoin resteront masqués jusqu'au verdict.":"Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.";
+  $("voteStatus").textContent=gracePending?"Les votes commenceront après le choix du joueur protégé.":players.length!==5?"En attente des cinq participants.":silence?"Décret Silence : le président ne peut pas voter.":witness?"Décret Témoin : tu peux préparer ton vote, mais le président doit voter après les quatre autres participants.":expired?"Le temps est écoulé. Le président peut rendre le verdict.":d.my_has_voted?"Ton vote est enregistré. Il reste secret.":"";
+  if(d.event_type==="decret"&&d.event_rule==="last_chance"&&d.my_has_voted&&!d.my_vote_revised){show("reviseArea");$("targetSelect").disabled=false;$("reason").disabled=false;$("reviseBtn").disabled=false;$("voteBtn").disabled=true;}else hide("reviseArea");
+ }
+ if(d.is_host){show("hostPanel");const deadline=asDate(d.vote_deadline),ready=clown?Number(d.clown_vote_count||0)===4:d.event_type==="express"?deadline&&Date.now()>=deadline.getTime():true;$("finishBtn").disabled=!ready;$("hostInstructions").textContent=clown?"Le président peut clôturer lorsque les quatre autres participants ont déposé leur verdict.":d.event_type==="express"?"Le président peut clôturer le procès à la fin des 60 secondes.":"Le président peut prononcer le verdict lorsque les conditions du tribunal sont réunies."}else hide("hostPanel");
+}
+async function castVote(){
+ const target=$("targetSelect").value,reason=$("reason").value.trim();if(!target)return alert("Choisis un joueur.");if(!reason)return alert("Une justification est obligatoire.");$("voteBtn").disabled=true;
+ const {error}=await db.rpc("cast_vote",{p_trial_id:currentTrial.trial_id,p_target_id:target,p_reason:reason});if(error){alert(error.message);$("voteBtn").disabled=false;return}$("reason").value="";await refreshTrial();
+}
+async function castClownVote(){
+ const verdict=$("clownVerdict").value,argument=$("clownArgument").value.trim();if(!verdict)return alert("Choisis coupable ou innocent.");if(!argument)return alert("Ton argument est obligatoire.");$("clownVoteBtn").disabled=true;
+ const {error}=await db.rpc("cast_clown_vote",{p_trial_id:currentTrial.trial_id,p_verdict:verdict,p_argument:argument});if(error){alert(error.message);$("clownVoteBtn").disabled=false;return}$("clownArgument").value="";await refreshTrial();
+}
+async function reviseVote(){
+ const target=$("targetSelect").value,reason=$("reason").value.trim();if(!target)return alert("Choisis le nouveau joueur à accuser.");if(!reason)return alert("Une nouvelle justification est obligatoire.");$("reviseBtn").disabled=true;
+ const {error}=await db.rpc("revise_vote",{p_trial_id:currentTrial.trial_id,p_target_id:target,p_reason:reason});if(error){alert(error.message);$("reviseBtn").disabled=false;$("reviseStatus").textContent=error.message;return}$("reviseStatus").textContent="Ton vote a été modifié.";await refreshTrial();
+}
+async function finishTrial(){if(!confirm("Es-tu certain de vouloir révéler les votes et prononcer le verdict ?"))return;$("finishBtn").disabled=true;const {error}=await db.rpc("finish_trial",{p_trial_id:currentTrial.trial_id});if(error){alert(error.message);$("finishBtn").disabled=false;return}await refreshTrial()}
+function renderDefense(can,my){
+ const p=$("defensePanel");if(my){p.innerHTML=`<div class="defense"><div class="defense-title">🛡️ Ta défense a été enregistrée</div><div class="defense-text">${safe(my)}</div></div>`;return}if(!can){p.innerHTML="";return}if($("defenseForm"))return;
+ p.innerHTML=`<div class="result" id="defenseForm"><h3>🛡️ Présente ta défense</h3><p class="muted">Tu as reçu au moins un vote. Tu peux présenter ta défense une seule fois.</p><label>Ta déclaration (1000 caractères maximum)</label><textarea id="defenseInput" maxlength="1000" placeholder="Je souhaite apporter quelques précisions..."></textarea><div class="char-count"><span id="defenseCount">0</span>/1000</div><button id="defenseBtn">PRÉSENTER MA DÉFENSE</button><div id="defenseStatus" class="status"></div></div>`;
+ $("defenseInput").oninput=()=>$("defenseCount").textContent=$("defenseInput").value.length;$("defenseBtn").onclick=submitDefense;
+}
+async function submitDefense(){
+ const defense=$("defenseInput").value.trim();if(!defense)return alert("Ta défense ne peut pas être vide.");$("defenseBtn").disabled=true;
+ const {error}=await db.rpc("submit_defense",{p_trial_id:currentTrial.trial_id,p_defense:defense});if(error){$("defenseStatus").textContent="Erreur : "+error.message;$("defenseBtn").disabled=false;return}$("defenseStatus").textContent="Défense enregistrée !";await refreshTrial();
+}
+function renderResults(results,type){
+ const sorted=[...results].sort((a,b)=>Number(b.votes||0)-Number(a.votes||0));
+ $("resultsList").innerHTML=sorted.map((r,i)=>`<div class="result"><h3>${i+1}. ${safe(r.nickname)}</h3><strong>${Number(r.votes||0)} vote(s)</strong>${(r.reasons||[]).map(x=>`<div class="reason"><span class="gold">${safe(x.voter)}</span> : ${safe(x.reason)}</div>`).join("")}${r.defense?`<div class="defense"><div class="defense-title">🛡️ Défense de ${safe(r.nickname)}</div><div class="defense-text">${safe(r.defense)}</div></div>`:Number(r.votes||0)>0?'<div class="muted" style="margin-top:10px">Aucune défense présentée.</div>':""}</div>`).join("");
+ const arr=results.map(r=>({...r,v:Number(r.votes||0)}));if(!arr.length){$("resultsList").innerHTML='<div class="status">Aucun résultat disponible.</div>';return}
+ if(type==="inverse"){const min=Math.min(...arr.map(x=>x.v)),w=arr.filter(x=>x.v===min);$("resultsList").innerHTML+=`<div class="status">🔄 VAINQUEUR DU TRIBUNAL : ${w.map(x=>safe(x.nickname)).join(" / ")} — ${min} vote(s)</div>`}
+ else if(type==="double"){const levels=[...new Set(arr.map(x=>x.v))].sort((a,b)=>b-a),cutoff=levels[Math.min(1,levels.length-1)],w=arr.filter(x=>x.v>=cutoff);$("resultsList").innerHTML+=`<div class="status">⚔️ DOUBLE PEINE — JOUEURS CONDAMNÉS : ${w.map(x=>safe(x.nickname)).join(" / ")}${w.length>2?" — Égalité au seuil de condamnation":""}</div>`}
+ else{const max=Math.max(...arr.map(x=>x.v)),w=arr.filter(x=>x.v===max);$("resultsList").innerHTML+=max?`<div class="status">⚖️ ${w.length>1?"ÉGALITÉ AU TRIBUNAL":"JOUEUR CONDAMNÉ"} : ${w.map(x=>safe(x.nickname)).join(" / ")}</div>`:'<div class="status">Aucune condamnation.</div>'}
+}
+function renderClownResults(votes,verdict,name){
+ const labels={guilty:"COUPABLE",innocent:"INNOCENT",no_contest:"ÉGALITÉ — AUCUN VERDICT"};
+ $("clownResults").innerHTML=`<div class="event-card"><div class="event-name">🤡 Verdict du Clown : ${safe(labels[verdict]||"NON RENSEIGNÉ")}</div><div class="event-description">Joueur désigné : <strong>${safe(name||"Clown")}</strong></div></div>`+votes.map(v=>`<div class="result"><strong>${safe(v.voter||"Témoin")}</strong> — ${v.verdict==="guilty"?"Coupable":"Innocent"}<div class="reason">${safe(v.argument)}</div></div>`).join("");
+}
+async function openHistory(){
+ stopTimers();currentCode=null;currentTrial=null;hide("home");hide("court");hide("stats");show("history");$("historyList").innerHTML='<div class="status">Chargement des archives...</div>';
+ const {data,error}=await db.rpc("get_trial_history");if(error){$("historyList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';return}if(!data?.length){$("historyList").innerHTML='<div class="status">Aucun procès terminé pour le moment.</div>';return}
+ $("historyList").innerHTML=data.map(t=>`<div class="result"><h3>${safe(t.title||"Procès sans titre")}</h3><div class="muted">Code : ${safe(t.room_code)}</div><div class="muted">${new Date(t.created_at).toLocaleDateString("fr-FR")}</div><div class="event-card"><div class="event-name">${safe(eventName(t))}</div><div class="event-description">${eventDescription(t)}</div>${t.protected_player_nickname?`<p class="muted">👑 Joueur protégé : ${safe(t.protected_player_nickname)}</p>`:""}${t.special_player_nickname?`<p class="muted">Joueur désigné : ${safe(t.special_player_nickname)}</p>`:""}</div><hr>${(t.players||[]).map(p=>`<div class="player"><span>${safe(p.nickname)}</span><strong>${Number(p.votes_received||0)} vote(s)</strong></div>${p.defense?`<div class="defense"><div class="defense-title">🛡️ Défense de ${safe(p.nickname)}</div><div class="defense-text">${safe(p.defense)}</div></div>`:""}`).join("")}${t.event_type==="clown"?`<h3>Verdicts des témoins</h3><p class="status">Résultat : ${safe(({guilty:"Coupable",innocent:"Innocent",no_contest:"Égalité — aucun verdict"})[t.clown_verdict]||"Non renseigné")}</p>${(t.clown_votes||[]).map(v=>`<div class="reason"><strong>${safe(v.voter)}</strong> — ${v.verdict==="guilty"?"Coupable":"Innocent"} : ${safe(v.argument)}</div>`).join("")}`:`<h3>Les témoignages</h3>${(t.votes||[]).map(v=>`<div class="reason"><span class="gold">${safe(v.voter)}</span> a accusé <strong>${safe(v.target)}</strong> : ${safe(v.reason)}</div>`).join("")}`}</div>`).join("");
+}
+async function openStats(){
+ stopTimers();currentCode=null;currentTrial=null;hide("home");hide("court");hide("history");show("stats");$("statsList").innerHTML='<div class="status">Calcul du classement...</div>';
+ const {data,error}=await db.rpc("get_player_stats");if(error){$("statsList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';return}if(!data?.length){$("statsList").innerHTML='<div class="status">Aucune statistique disponible pour le moment.</div>';return}
+ $("statsList").innerHTML=data.map((p,i)=>`<div class="result" style="${i===0?'border:2px solid #d5ae65;background:linear-gradient(135deg,#33280c,#171717);box-shadow:0 0 18px rgba(213,174,101,0.3);':''}"><h3>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"⚖️"} ${safe(p.nickname)}</h3>${i===0?'<div style="color:#d5ae65;font-weight:bold;letter-spacing:2px;margin-bottom:12px;">👑 ENNEMI PUBLIC N°1 👑</div>':""}<div class="player"><span>Procès disputés</span><strong>${Number(p.trials_played||0)}</strong></div><div class="player"><span>Votes reçus</span><strong>${Number(p.votes_received||0)}</strong></div><div class="player"><span>Taux d'accusation</span><strong>${Number(p.accusation_rate||0)} %</strong></div></div>`).join("");
+}
+$("createBtn").onclick=createTrial;$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;
+$("backStatsBtn").onclick=()=>{hide("stats");show("home")};$("backHomeBtn").onclick=()=>{hide("history");show("home")};
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);$("copyBtn").textContent="CODE COPIÉ !"}catch{alert("Impossible de copier le code automatiquement.")}};
+$("leaveBtn").onclick=()=>{stopTimers();currentCode=null;currentTrial=null;hide("court");show("home")};
+start();
+</script></body></html>
