@@ -5,22 +5,608 @@
 <title>LOSE COURT — Tribunal LoL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#101014;--panel:#1b1b23;--red:#b51e2b;--gold:#d5ae65;--text:#f4f0e9;--muted:#aaa6a0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#352025,#101014 65%);color:var(--text);font-family:Georgia,serif;min-height:100vh}
-header{text-align:center;padding:35px 15px 20px}h1{font-size:clamp(38px,8vw,66px);letter-spacing:7px;color:var(--gold);margin:0}.subtitle{letter-spacing:4px;color:#c5b9a7;font-size:12px;margin-top:8px}
-main{width:min(650px,92%);margin:20px auto 60px}.panel{background:linear-gradient(145deg,#24232b,#17171d);border:1px solid #554044;border-radius:12px;padding:25px;margin-bottom:18px;box-shadow:0 12px 35px #0007}
-h2{color:var(--gold);margin-top:0;font-size:23px}h3{color:var(--gold)}input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;border-radius:6px;border:1px solid #55464a;background:#101015;color:white;font-size:16px}
-textarea{min-height:100px;resize:vertical}label{color:#d5c9bb;font-size:14px}button{background:var(--red);color:white;border:0;padding:14px 18px;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
-button:hover{filter:brightness(1.2)}button.secondary{background:#393943}button:disabled{opacity:.45;cursor:not-allowed}.gold{color:var(--gold)}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
-.player{padding:12px;background:#111117;border:1px solid #37343c;border-radius:6px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.seat{color:var(--gold);font-size:13px}
-.code{font-size:35px;letter-spacing:8px;text-align:center;color:var(--gold);font-weight:bold;padding:12px}.status{text-align:center;color:#e3c88e;padding:12px}
-.result{padding:15px;margin:12px 0;background:#111117;border-left:4px solid var(--red);border-radius:5px}.reason{font-size:14px;color:#c9c2b9;margin-top:8px;line-height:1.5}
-.defense{margin-top:12px;padding:13px;background:#242016;border:1px solid #8a7042;border-radius:6px}.defense-title{color:var(--gold);font-weight:bold;margin-bottom:7px}.defense-text{color:#eee4d2;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.event-card{padding:17px;margin:15px 0;background:linear-gradient(135deg,#30251b,#17171d);border:1px solid #8a7042;border-radius:8px}.event-name{color:var(--gold);font-size:18px;font-weight:bold;margin-bottom:8px}.event-description{font-size:14px;line-height:1.5;color:#e4ddd2}
-.char-count{text-align:right;font-size:12px;color:var(--muted)}footer{text-align:center;color:#777;font-size:12px;padding:20px}hr{border:0;border-top:1px solid #39343a;margin:20px 0}.timer{font-size:28px;text-align:center;color:var(--gold);font-weight:bold;padding:12px}
+
+:root {
+  --bg: #101016;
+  --panel: #1b1920;
+  --red: #a82032;
+  --gold: #d9b66f;
+  --text: #f1e8d6;
+  --muted: #aaa09b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, #48202a 0%, transparent 42%),
+    radial-gradient(ellipse at 0% 50%, #25151e 0%, transparent 45%),
+    linear-gradient(145deg, #0d0d13, #171219 55%, #0c0c12);
+  background-attachment: fixed;
+}
+
+header {
+  position: relative;
+  text-align: center;
+  padding: 55px 15px 32px;
+  overflow: hidden;
+}
+
+header::before {
+  content: none;
+}
+
+.brand-emblem {
+  display: block;
+  width: clamp(110px, 18vw, 170px);
+  height: auto;
+  margin: 0 auto 15px;
+  filter:
+    drop-shadow(0 0 15px rgba(169, 25, 45, 0.4))
+    drop-shadow(0 0 10px rgba(217, 182, 111, 0.2));
+}
+
+header::after {
+  content: "";
+  display: block;
+  width: min(320px, 70%);
+  height: 1px;
+  margin: 23px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+h1 {
+  font-size: clamp(42px, 9vw, 76px);
+  letter-spacing: 9px;
+  color: var(--gold);
+  margin: 0;
+  text-shadow: 0 3px 0 #5c371d, 0 0 30px #d9b66f44;
+}
+
+.subtitle {
+  letter-spacing: 5px;
+  color: #d4c3a5;
+  font-size: 11px;
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+
+main {
+  width: min(720px, 93%);
+  margin: 20px auto 65px;
+}
+
+.panel {
+  position: relative;
+  background:
+    linear-gradient(145deg, #28232b, #19171e 65%, #15141a);
+  border: 1px solid #69513b;
+  border-radius: 3px;
+  padding: 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 14px 40px #0009, inset 0 0 25px #d9b66f08;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  border: 1px solid #d9b66f18;
+  pointer-events: none;
+}
+
+h2 {
+  color: var(--gold);
+  margin-top: 0;
+  font-size: 23px;
+  letter-spacing: 1px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #70553c66;
+}
+
+h3 {
+  color: var(--gold);
+  letter-spacing: .5px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0 17px;
+  border-radius: 3px;
+  border: 1px solid #655044;
+  background: #100f15;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #d9b66f22;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+label {
+  color: #d9c9ad;
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+
+button {
+  background: linear-gradient(135deg, #bd293c, #811627);
+  color: #fff1dc;
+  border: 1px solid #d16a64;
+  padding: 15px 18px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 9px;
+  font-family: inherit;
+  box-shadow: 0 5px 15px #0006, inset 0 1px #ffffff20;
+  transition: .2s ease;
+}
+
+button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+  box-shadow: 0 7px 22px #a8203244;
+}
+
+button.secondary {
+  background: linear-gradient(135deg, #39313a, #211d27);
+  border-color: #796448;
+  color: var(--gold);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.player {
+  padding: 15px;
+  background: linear-gradient(90deg, #15131a, #211b23);
+  border: 1px solid #51403c;
+  border-left: 3px solid var(--gold);
+  border-radius: 2px;
+  margin: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.seat {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+.code {
+  font-size: 38px;
+  letter-spacing: 10px;
+  text-align: center;
+  color: var(--gold);
+  font-weight: bold;
+  padding: 20px 10px;
+  text-shadow: 0 0 20px #d9b66f55;
+}
+
+.status {
+  text-align: center;
+  color: #e6c982;
+  padding: 14px;
+  line-height: 1.6;
+}
+
+.result {
+  padding: 18px;
+  margin: 14px 0;
+  background: linear-gradient(135deg, #211920, #141319);
+  border: 1px solid #59413c;
+  border-left: 4px solid var(--red);
+  border-radius: 2px;
+}
+
+.reason {
+  font-size: 14px;
+  color: #c9c2b9;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.defense {
+  margin-top: 13px;
+  padding: 15px;
+  background: #272116;
+  border: 1px solid #9a7946;
+  border-radius: 2px;
+}
+
+.defense-title {
+  color: var(--gold);
+  font-weight: bold;
+  margin-bottom: 9px;
+  letter-spacing: .5px;
+}
+
+.defense-text {
+  color: #eee4d2;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-card {
+  position: relative;
+  padding: 20px;
+  margin: 17px 0;
+  background:
+    linear-gradient(135deg, #38232a, #1a171e 70%);
+  border: 1px solid #987343;
+  border-radius: 2px;
+  box-shadow: inset 0 0 25px #d9b66f0c;
+}
+
+.event-name {
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  letter-spacing: .5px;
+}
+
+.event-description {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #e4ddd2;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  color: #897b6c;
+  font-size: 12px;
+  padding: 25px 15px;
+  letter-spacing: 1px;
+  border-top: 1px solid #60452e66;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #70553c66;
+  margin: 22px 0;
+}
+
+.timer {
+  font-size: 34px;
+  text-align: center;
+  color: var(--gold);
+  font-weight: bold;
+  padding: 15px;
+  text-shadow: 0 0 15px #d9b66f55;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding-top: 38px;
+  }
+
+  h1 {
+    letter-spacing: 5px;
+  }
+
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .code {
+    font-size: 30px;
+    letter-spacing: 6px;
+  }
+
+  .player {
+    padding: 12px;
+  }
+}
+
+/* ==========================================
+   LOSE COURT — IMPERIUM NOXUS
+   Extension visuelle : ne modifie pas le JS
+========================================== */
+
+:root {
+  --bg: #09090d;
+  --panel: #171319;
+  --red: #a7192d;
+  --gold: #d7b46b;
+  --text: #f2e8d5;
+  --muted: #a99b91;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 5%, #571521 0%, transparent 36%),
+    radial-gradient(ellipse at 100% 80%, #32121b 0%, transparent 35%),
+    linear-gradient(145deg, #08080c, #171016 55%, #09090d);
+  background-attachment: fixed;
+}
+
+header {
+  padding-top: 48px;
+  padding-bottom: 38px;
+}
+
+header::before {
+  content: "⚔  TRIBUNAL NOXIEN  ⚔";
+  font-size: 12px;
+  letter-spacing: 5px;
+  color: #d7b46b;
+  margin-bottom: 20px;
+  text-shadow: 0 0 18px #a7192d;
+}
+
+header::after {
+  width: min(460px, 85%);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6f1827,
+    #e0bd78,
+    #6f1827,
+    transparent
+  );
+}
+
+h1 {
+  font-size: clamp(43px, 10vw, 82px);
+  letter-spacing: 11px;
+  color: #e4c47f;
+  text-shadow:
+    0 2px 0 #673c25,
+    0 0 18px #b21d3544,
+    0 0 40px #d9b66f33;
+}
+
+.subtitle {
+  color: #d2b995;
+  letter-spacing: 6px;
+  font-size: 10px;
+}
+
+main {
+  width: min(760px, 93%);
+  margin-top: 15px;
+}
+
+.panel {
+  background:
+    linear-gradient(135deg, #241a20, #151219 60%, #100e14);
+  border: 1px solid #79502f;
+  border-radius: 2px;
+  box-shadow:
+    0 15px 40px #000b,
+    inset 0 0 35px #a7192d0b,
+    0 0 0 1px #d7b46b12;
+}
+
+.panel::before {
+  border: 1px solid #d7b46b28;
+}
+
+h2 {
+  color: #e0bd78;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 19px;
+  border-bottom-color: #8d293766;
+}
+
+h3 {
+  color: #e0bd78;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.event-card {
+  background:
+    linear-gradient(125deg, #491824, #21151d 65%, #151119);
+  border: 1px solid #a47743;
+  box-shadow:
+    inset 0 0 30px #a7192d18,
+    0 5px 15px #0005;
+}
+
+.event-name {
+  color: #e4c47f;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+button {
+  background:
+    linear-gradient(135deg, #b52338, #791321 70%, #4b101a);
+  border: 1px solid #d1a15e;
+  color: #fff0d6;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  box-shadow:
+    0 5px 18px #0008,
+    inset 0 1px #ffffff22,
+    inset 0 -2px #3a0b13;
+}
+
+button:hover {
+  border-color: #f0d18b;
+  box-shadow:
+    0 0 18px #a7192d66,
+    inset 0 1px #ffffff33;
+}
+
+button.secondary {
+  background: linear-gradient(135deg, #29232b, #151219);
+  border-color: #9c7948;
+  color: #e2c17e;
+}
+
+input, textarea, select {
+  background: #0c0a10;
+  border-color: #624334;
+  color: #f2e8d5;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #d7b46b;
+  box-shadow: 0 0 12px #a7192d44;
+}
+
+.player {
+  background: linear-gradient(90deg, #120f15, #281820);
+  border: 1px solid #57402f;
+  border-left: 4px solid #a7192d;
+  box-shadow: inset 0 0 15px #0005;
+}
+
+.seat {
+  color: #d7b46b;
+  text-transform: uppercase;
+}
+
+.code {
+  color: #edcc83;
+  font-size: 44px;
+  letter-spacing: 12px;
+  text-shadow:
+    0 0 15px #d7b46b66,
+    0 0 35px #a7192d55;
+}
+
+.status {
+  color: #e3c47e;
+  letter-spacing: 1px;
+}
+
+.result {
+  background: linear-gradient(130deg, #291820, #151219);
+  border: 1px solid #674334;
+  border-left: 4px solid #b21d35;
+  box-shadow: 0 5px 18px #0005;
+}
+
+.defense {
+  background: linear-gradient(135deg, #292014, #17140f);
+  border-color: #a88a50;
+}
+
+.defense-title {
+  color: #e4c47f;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+footer {
+  color: #a58a69;
+  border-top: 1px solid #80532e66;
+  letter-spacing: 2px;
+}
+
+hr {
+  border-top-color: #80532e88;
+}
+
+.timer {
+  color: #f0cb7b;
+  text-shadow: 0 0 20px #a7192d88;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    letter-spacing: 5px;
+  }
+
+  header::before {
+    letter-spacing: 3px;
+  }
+
+  .code {
+    font-size: 30px;
+    letter-spacing: 6px;
+  }
+}
+
+
+/* Coup de marteau — effets du tribunal */
+.hammer-flash {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  display: grid; place-items: center; background: #d7b46b00;
+  opacity: 0;
+}
+.hammer-flash.active { animation: hammerFlash .72s ease-out; }
+.hammer-flash span {
+  color: #f3d48f; font-size: clamp(25px, 6vw, 58px); font-weight: bold;
+  letter-spacing: 3px; text-align: center; text-shadow: 0 4px 20px #000, 0 0 25px #bd293c;
+  transform: scale(.65) rotate(-8deg);
+}
+.hammer-flash.active span { animation: hammerStrike .72s ease-out; }
+@keyframes hammerFlash { 0% { opacity: 0; background:#f3d48f00; } 18% { opacity:1; background:#f3d48f35; } 100% { opacity:0; background:#f3d48f00; } }
+@keyframes hammerStrike { 0% { transform:scale(.45) rotate(-15deg); } 35% { transform:scale(1.08) rotate(3deg); } 55% { transform:scale(1) rotate(0); } 100% { transform:scale(.9) rotate(0); } }
+#hammerBtn { background: linear-gradient(135deg,#d2a44e,#8c5b20 65%,#4b2b13); border-color:#f0d18b; color:#21140d; }
+#audioEnableBtn { margin-bottom: 4px; }
+
 </style></head>
 <body>
-<header><h1>LOSE COURT</h1><div class="subtitle">LE TRIBUNAL DES DÉFAITES</div></header>
+<header>
+  <img
+    src="embleme-lose-court.png"
+    alt="Emblème Noxus et balance de la justice"
+    class="brand-emblem"
+  >
+  <h1>LOSE COURT</h1>
+  <div class="subtitle">LE TRIBUNAL DES DÉFAITES</div>
+</header>
+<div id="hammerFlash" class="hammer-flash" aria-hidden="true"><span>🔨 COUP DE MARTEAU</span></div>
 <main>
 <div id="loading" class="panel status">Ouverture du tribunal...</div>
 <section id="home" class="hidden">
@@ -35,7 +621,7 @@ button:hover{filter:brightness(1.2)}button.secondary{background:#393943}button:d
 <section id="history" class="hidden"><div class="panel"><h2>📜 Historique des procès</h2><div id="historyList"></div><button class="secondary" id="backHomeBtn">RETOUR À L'ACCUEIL</button></div></section>
 <section id="stats" class="hidden"><div class="panel"><h2>⚖️ Casier judiciaire</h2><p class="muted">Le classement officiel des habitués du tribunal.</p><div id="statsList"></div><button class="secondary" id="backStatsBtn">RETOUR À L'ACCUEIL</button></div></section>
 <section id="court" class="hidden">
- <div class="panel"><h2 id="trialTitleDisplay">Procès en cours</h2><div class="muted">CODE DU TRIBUNAL</div><div class="code" id="codeDisplay"></div><button class="secondary" id="copyBtn">COPIER LE CODE</button><div class="status" id="trialStatus"></div>
+ <div class="panel"><h2 id="trialTitleDisplay">Procès en cours</h2><div class="muted">CODE DU TRIBUNAL</div><div class="code" id="codeDisplay"></div><button class="secondary" id="copyBtn">COPIER LE CODE</button><div class="status" id="trialStatus"></div><div class="muted" style="text-align:center;margin:8px 0">🔊 Active le son une fois pour entendre les effets du tribunal.</div><button class="secondary" id="audioEnableBtn">ACTIVER LE SON DU TRIBUNAL</button><div class="status" id="audioStatus" aria-live="polite"></div>
  <div class="event-card"><div class="event-name" id="eventNameDisplay"></div><div class="event-description" id="eventDescriptionDisplay"></div></div>
  <div id="timerPanel" class="event-card hidden"><div class="event-name">⏱️ Tribunal express</div><div id="countdown" class="timer">01:00</div><div class="muted">Le président pourra prononcer le verdict à la fin du compte à rebours.</div></div></div>
  <div class="panel"><h2>Les cinq accusés</h2><div id="playersList"></div><p class="muted">Le tribunal doit réunir cinq participants pour rendre son verdict.</p></div>
@@ -43,7 +629,7 @@ button:hover{filter:brightness(1.2)}button.secondary{background:#393943}button:d
  <div class="panel hidden" id="clownPanel"><h2>🤡 Erreur judiciaire : le Clown</h2><div id="clownContent"></div><div id="clownVoteArea" class="hidden"><label>Ton verdict</label><select id="clownVerdict"><option value="">Choisir...</option><option value="guilty">Coupable</option><option value="innocent">Innocent</option></select><label>Ton argument (obligatoire)</label><textarea id="clownArgument" maxlength="1000" placeholder="Explique pourquoi le Clown mérite — ou non — cette désignation."></textarea><button id="clownVoteBtn">DÉPOSER MON VERDICT</button><div id="clownVoteStatus" class="status"></div></div></div>
  <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
  <div id="reviseArea" class="hidden"><hr><h3>⚖️ Dernière chance</h3><p class="muted">Le décret t'autorise à modifier ton vote une seule fois.</p><button class="secondary" id="reviseBtn">MODIFIER MON VOTE</button><div id="reviseStatus" class="status"></div></div></div>
- <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
+ <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="hammerBtn">🔨 COUP DE MARTEAU</button><p class="muted">Diffuse un coup de marteau sonore à tous les participants connectés à ce procès.</p><div id="hammerStatus" class="status" aria-live="polite"></div><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
  <div class="panel hidden" id="resultsPanel"><h2>🔨 LE VERDICT EST TOMBÉ</h2><div id="clownResults"></div><div id="defensePanel"></div><div id="resultsList"></div></div>
  <button class="secondary" id="leaveBtn">RETOUR À L'ACCUEIL</button>
 </section></main><footer>LOSE COURT — Toute défaite mérite un procès.</footer>
@@ -52,6 +638,7 @@ const SUPABASE_URL="https://muccolkuugkznuuupnxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_ArgrcDXypuiO7eDuWf1Lpg_jDANGAr9";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentTrial=null,currentCode=null,refreshTimer=null,countdownTimer=null;
+let hammerChannel=null,hammerChannelReady=false,audioContext=null,audioEnabled=false;
 const $=id=>document.getElementById(id);
 function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
@@ -98,7 +685,54 @@ async function joinTrial(){
  const {data,error}=await db.rpc("join_trial",{p_room_code:code,p_nickname:nickname});if(error)return alert(error.message);await enterTrial(data.room_code);
 }
 function stopTimers(){clearInterval(refreshTimer);clearInterval(countdownTimer);refreshTimer=null;countdownTimer=null}
-async function enterTrial(code){currentCode=code.toUpperCase();hide("home");hide("history");hide("stats");show("court");$("defensePanel").innerHTML="";$("resultsList").innerHTML="";$("clownResults").innerHTML="";await refreshTrial();clearInterval(refreshTimer);refreshTimer=setInterval(refreshTrial,3000)}
+function showHammerEffect(){
+  const fx=$("hammerFlash");fx.classList.remove("active");void fx.offsetWidth;fx.classList.add("active");
+  setTimeout(()=>fx.classList.remove("active"),800);
+}
+async function enableCourtAudio(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)throw new Error("Ton navigateur ne prend pas en charge l'audio.");
+    if(!audioContext)audioContext=new AudioCtx();
+    await audioContext.resume();audioEnabled=true;
+    $("audioEnableBtn").textContent="SON DU TRIBUNAL ACTIVÉ ✓";
+    $("audioStatus").textContent="Tu entendras désormais les coups de marteau.";
+    return true;
+  }catch(e){$("audioStatus").textContent="Impossible d'activer le son : "+e.message;return false;}
+}
+function playHammerSound(){
+  if(!audioEnabled||!audioContext||audioContext.state!=="running")return;
+  const ctx=audioContext,now=ctx.currentTime;
+  // Impact grave suivi d'un claquement bref, générés localement sans fichier externe.
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type="triangle";osc.frequency.setValueAtTime(125,now);osc.frequency.exponentialRampToValueAtTime(48,now+.19);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.8,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.34);
+  const length=Math.floor(ctx.sampleRate*.11),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);
+  const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();
+  noise.buffer=buffer;filter.type="lowpass";filter.frequency.value=1500;ng.gain.setValueAtTime(.32,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);
+  noise.connect(filter);filter.connect(ng);ng.connect(ctx.destination);noise.start(now);
+}
+async function setupHammerChannel(code){
+  if(hammerChannel){await db.removeChannel(hammerChannel);hammerChannel=null;}
+  hammerChannelReady=false;
+  hammerChannel=db.channel("trial-hammer:"+code,{config:{broadcast:{self:true}}})
+    .on("broadcast",{event:"hammer"},()=>{showHammerEffect();playHammerSound();if(!audioEnabled)$("audioStatus").textContent="Un coup de marteau a retenti, mais ton son est désactivé. Clique sur « Activer le son ».";})
+    .subscribe(status=>{hammerChannelReady=status==="SUBSCRIBED";});
+}
+async function triggerHammer(){
+  if(!currentTrial?.is_host){$("hammerStatus").textContent="Seul le président peut utiliser le marteau.";return;}
+  if(!hammerChannel||!hammerChannelReady){$("hammerStatus").textContent="Connexion au tribunal en cours… Réessaie dans un instant.";return;}
+  $("hammerBtn").disabled=true;
+  try{
+    const {error}=await hammerChannel.send({type:"broadcast",event:"hammer",payload:{at:Date.now()}});
+    if(error)throw error;
+    $("hammerStatus").textContent="Le coup de marteau a été diffusé à tous les participants.";
+  }catch(e){$("hammerStatus").textContent="Échec de la diffusion : "+(e.message||e);}
+  finally{setTimeout(()=>{if($("hammerBtn"))$("hammerBtn").disabled=!currentTrial?.is_host;},900);}
+}
+async function enterTrial(code){currentCode=code.toUpperCase();await setupHammerChannel(currentCode);hide("home");hide("history");hide("stats");show("court");$("defensePanel").innerHTML="";$("resultsList").innerHTML="";$("clownResults").innerHTML="";await refreshTrial();clearInterval(refreshTimer);refreshTimer=setInterval(refreshTrial,3000)}
 async function chooseProtectedPlayer(){
  const id=$("protectedSelect").value;if(!id)return alert("Choisis un joueur à protéger.");$("protectBtn").disabled=true;
  const {error}=await db.rpc("set_trial_protected_player",{p_trial_id:currentTrial.trial_id,p_protected_player_id:id});
@@ -187,9 +821,9 @@ async function openStats(){
  const {data,error}=await db.rpc("get_player_stats");if(error){$("statsList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';return}if(!data?.length){$("statsList").innerHTML='<div class="status">Aucune statistique disponible pour le moment.</div>';return}
  $("statsList").innerHTML=data.map((p,i)=>`<div class="result" style="${i===0?'border:2px solid #d5ae65;background:linear-gradient(135deg,#33280c,#171717);box-shadow:0 0 18px rgba(213,174,101,0.3);':''}"><h3>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"⚖️"} ${safe(p.nickname)}</h3>${i===0?'<div style="color:#d5ae65;font-weight:bold;letter-spacing:2px;margin-bottom:12px;">👑 ENNEMI PUBLIC N°1 👑</div>':""}<div class="player"><span>Procès disputés</span><strong>${Number(p.trials_played||0)}</strong></div><div class="player"><span>Votes reçus</span><strong>${Number(p.votes_received||0)}</strong></div><div class="player"><span>Taux d'accusation</span><strong>${Number(p.accusation_rate||0)} %</strong></div></div>`).join("");
 }
-$("createBtn").onclick=createTrial;$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;
+$("createBtn").onclick=createTrial;$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;$("hammerBtn").onclick=triggerHammer;$("audioEnableBtn").onclick=enableCourtAudio;
 $("backStatsBtn").onclick=()=>{hide("stats");show("home")};$("backHomeBtn").onclick=()=>{hide("history");show("home")};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);$("copyBtn").textContent="CODE COPIÉ !"}catch{alert("Impossible de copier le code automatiquement.")}};
-$("leaveBtn").onclick=()=>{stopTimers();currentCode=null;currentTrial=null;hide("court");show("home")};
+$("leaveBtn").onclick=()=>{stopTimers();if(hammerChannel){db.removeChannel(hammerChannel);hammerChannel=null;}hammerChannelReady=false;currentCode=null;currentTrial=null;hide("court");show("home")};
 start();
 </script></body></html>
