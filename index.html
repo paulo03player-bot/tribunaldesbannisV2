@@ -744,11 +744,22 @@ hr {
  <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
  <div id="reviseArea" class="hidden"><hr><h3>⚖️ Dernière chance</h3><p class="muted">Le décret t'autorise à modifier ton vote une seule fois.</p><button class="secondary" id="reviseBtn">MODIFIER MON VOTE</button><div id="reviseStatus" class="status"></div></div></div>
  <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="hammerBtn">🔨 COUP DE MARTEAU</button><p class="muted">Diffuse un coup de marteau sonore à tous les participants connectés à ce procès.</p><div id="hammerStatus" class="status" aria-live="polite"></div><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
- <div class="panel hidden" id="resultsPanel">
-  <div id="verdictCeremony"></div>
-  <h2>📜 DÉTAILS DU VERDICT</h2><div id="clownResults"></div><div id="defensePanel"></div><div id="resultsList"></div></div>
- <button class="secondary" id="leaveBtn">RETOUR À L'ACCUEIL</button>
-</section></main><footer>LOSE COURT — Toute défaite mérite un procès.</footer>
+ 
+ </section>
+
+<section id="verdictScreen" class="hidden">
+  <div class="panel">
+    <div id="verdictCeremony"></div>
+    <div id="clownResults"></div>
+    <div id="resultsList"></div>
+    <div id="defensePanel"></div>
+  </div>
+
+  <button class="secondary" id="verdictLeaveBtn">RETOUR À L'ACCUEIL</button>
+</section>
+
+</main>
+<footer>LOSE COURT — Toute défaite mérite un procès.</footer>
 <script>
 const SUPABASE_URL="https://muccolkuugkznuuupnxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_ArgrcDXypuiO7eDuWf1Lpg_jDANGAr9";
@@ -996,10 +1007,8 @@ $("hostInviteTools").style.display = isHost ? "" : "none";
  $("playersList").innerHTML=players.map(p=>{let tag=p.id===d.my_player_id?"TOI":"PARTICIPANT";if(p.id===d.protected_player_id)tag="👑 PROTÉGÉ";if(p.id===d.special_player_id&&d.event_type==="recidiviste")tag="📁 RÉCIDIVISTE";if(p.id===d.special_player_id&&clown)tag="🤡 CLOWN";return `<div class="player"><span>${safe(p.seat)}. ${safe(p.nickname)}</span><span class="seat">${tag}</span></div>`}).join("");
  const sel=$("targetSelect"),old=sel.value;sel.innerHTML='<option value="">Choisir un joueur...</option>'+players.filter(p=>p.id!==d.my_player_id&&p.id!==d.protected_player_id).map(p=>`<option value="${p.id}">${safe(p.nickname)}</option>`).join("");if(players.some(p=>p.id===old&&p.id!==d.protected_player_id))sel.value=old;
 if(finished){
-  hide("votingPanel");
-  hide("hostPanel");
-  show("resultsPanel");
-  hide("timerPanel");
+  hide("court");
+  show("verdictScreen");
 
   if(!verdictCeremonyShown){
 verdictCeremonyShown = true;
@@ -1035,7 +1044,8 @@ if (Date.now() - lastHammerAt > 2500) {
   renderDefense(d.my_can_defend, d.my_defense);
   return;
 }
- hide("resultsPanel");
+ hide("verdictScreen");
+show("court");
  if(clown)hide("votingPanel");else{
   show("votingPanel");const silence=d.event_type==="decret"&&d.event_rule==="silence"&&d.is_host,witness=d.event_type==="decret"&&d.event_rule==="witness_last"&&d.is_host,deadline=asDate(d.vote_deadline),expired=d.event_type==="express"&&deadline&&Date.now()>=deadline.getTime();
   const disabled=gracePending||players.length!==5||d.my_has_voted||silence||expired||witness;$("voteBtn").disabled=!!disabled;$("targetSelect").disabled=!!disabled;$("reason").disabled=!!disabled;
@@ -1246,6 +1256,17 @@ $("backStatsBtn").onclick=()=>{hide("stats");show("home")};$("backHomeBtn").oncl
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);$("copyBtn").textContent="CODE COPIÉ !"}catch{alert("Impossible de copier le code automatiquement.")}};
 $("joinInviteBtn").onclick=joinInvitedTrial;
 $("copyLinkBtn").onclick=copyInviteLink;
-$("leaveBtn").onclick=()=>{stopTimers();if(hammerChannel){db.removeChannel(hammerChannel);hammerChannel=null;}hammerChannelReady=false;currentCode=null;currentTrial=null;hide("court");show("home")};
+function leaveTrial(){
+  stopTimers();
+  if(hammerChannel){db.removeChannel(hammerChannel);hammerChannel=null;}
+  hammerChannelReady=false;
+  currentCode=null;
+  currentTrial=null;
+  hide("court");
+  hide("verdictScreen");
+  show("home");
+}
+
+$("verdictLeaveBtn").onclick=leaveTrial;
 start();
 </script></body></html>
