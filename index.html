@@ -273,6 +273,28 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.provisional-accused-banner {
+  margin: 18px 0;
+  padding: 22px 16px;
+  text-align: center;
+  color: #f0d18a;
+  background: linear-gradient(135deg, #45151f, #211219 65%, #130e14);
+  border: 2px solid #b78b4b;
+  box-shadow: 0 0 22px #a7192d33, inset 0 0 18px #0008;
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.provisional-accused-banner span {
+  display: block;
+  margin-top: 8px;
+  color: #eee4d2;
+  font-size: clamp(18px, 4vw, 25px);
+  letter-spacing: 1px;
+}
+
 .event-card {
   position: relative;
   padding: 20px;
@@ -672,7 +694,47 @@ hr {
   letter-spacing: 3px;
   margin-top: 18px;
 }
+.tribunal-sanction {
+  position: relative;
+  margin-top: 28px;
+  padding: 28px 22px;
+  text-align: center;
+  background:
+    linear-gradient(135deg, #45151f, #211219 65%, #130e14);
+  border: 2px solid #b78b4b;
+  box-shadow: 0 0 25px #a7192d33, inset 0 0 25px #0008;
+}
 
+.tribunal-sanction-title {
+  color: #ed344b;
+  font-size: clamp(20px, 5vw, 29px);
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+  text-shadow: 0 0 15px #c51e3966;
+}
+
+.tribunal-sanction-subtitle {
+  color: #e4c47f;
+  font-size: 17px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.tribunal-sanction-text {
+  color: #eee4d2;
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: left;
+}
+
+.tribunal-sanction-warning {
+  color: #e4c47f;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 20px;
+  line-height: 1.7;
+}
 @keyframes verdictAppear {
   from { opacity: 0; transform: scale(.94); }
   to { opacity: 1; transform: scale(1); }
@@ -701,7 +763,7 @@ hr {
 <section id="home" class="hidden">
  <div class="panel"><h2>⚖️ Ouvrir un procès</h2><label>Ton pseudo de joueur</label><input id="hostName" maxlength="20" placeholder="Ex : Paul">
  <label>Nom du procès</label><input id="trialTitle" maxlength="80" placeholder="Ex : Défaite classée catastrophique">
- <div class="event-card"><div class="event-name">🎲 Tirage au sort du tribunal</div><div class="event-description">L'événement est tiré au sort par Supabase à l'ouverture. Les dix événements ont chacun 10 % de chances d'être sélectionnés, tribunal classique compris.</div></div>
+ <div class="event-card"><div class="event-name">🎲 Tirage au sort du tribunal</div><div class="event-description">L'événement est tiré au sort par Supabase à l'ouverture.  Les six événements disponibles ont chacun la même probabilité d'être sélectionnés.</div></div>
  <button id="createBtn">OUVRIR LE PROCÈS</button></div>
  <div class="panel"><h2>Rejoindre le tribunal</h2><label>Ton pseudo</label><input id="joinName" maxlength="20" placeholder="Ton pseudo LoL"><label>Code du procès</label><input id="roomCode" maxlength="6" placeholder="ABC123"><button id="joinBtn">REJOINDRE</button></div>
  <div class="panel"><h2>⚖️ Casier judiciaire</h2><p class="muted">Découvrez les statistiques et le classement des accusés.</p><button class="secondary" id="statsBtn">CONSULTER LES STATISTIQUES</button></div>
@@ -737,11 +799,17 @@ hr {
 </div>
 <div class="status" id="trialStatus"></div><div class="muted" style="text-align:center;margin:8px 0">🔊 Active le son une fois pour entendre les effets du tribunal.</div><button class="secondary" id="audioEnableBtn">ACTIVER LE SON DU TRIBUNAL</button><div class="status" id="audioStatus" aria-live="polite"></div>
  <div class="event-card"><div class="event-name" id="eventNameDisplay"></div><div class="event-description" id="eventDescriptionDisplay"></div></div>
- <div id="timerPanel" class="event-card hidden"><div class="event-name">⏱️ Tribunal express</div><div id="countdown" class="timer">01:00</div><div class="muted">Le président pourra prononcer le verdict à la fin du compte à rebours.</div></div></div>
+ <div id="timerPanel" class="event-card hidden">
+  <div class="event-name" id="timerTitle">⏱️ Défense de l'accusé provisoire</div>
+  <div id="countdown" class="timer">01:00</div>
+  <div class="muted" id="timerDescription">
+    L'accusé dispose de 60 secondes pour présenter sa défense oralement.
+  </div>
+</div>
  <div class="panel"><h2>Les cinq accusés</h2><div id="playersList"></div><p class="muted">Le tribunal doit réunir cinq participants pour rendre son verdict.</p></div>
  <div class="panel hidden" id="gracePanel"><h2>👑 Grâce présidentielle</h2><div id="graceContent"></div></div>
  <div class="panel hidden" id="clownPanel"><h2>🤡 Erreur judiciaire : le Clown</h2><div id="clownContent"></div><div id="clownVoteArea" class="hidden"><label>Ton verdict</label><select id="clownVerdict"><option value="">Choisir...</option><option value="guilty">Coupable</option><option value="innocent">Innocent</option></select><label>Ton argument (obligatoire)</label><textarea id="clownArgument" maxlength="1000" placeholder="Explique pourquoi le Clown mérite — ou non — cette désignation."></textarea><button id="clownVoteBtn">DÉPOSER MON VERDICT</button><div id="clownVoteStatus" class="status"></div></div></div>
- <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
+ <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><div id="provisionalAccusedBanner" class="provisional-accused-banner hidden"></div><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
  <div id="reviseArea" class="hidden"><hr><h3>⚖️ Dernière chance</h3><p class="muted">Le décret t'autorise à modifier ton vote une seule fois.</p><button class="secondary" id="reviseBtn">MODIFIER MON VOTE</button><div id="reviseStatus" class="status"></div></div></div>
  <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="hammerBtn">🔨 COUP DE MARTEAU</button><p class="muted">Diffuse un coup de marteau sonore à tous les participants connectés à ce procès.</p><div id="hammerStatus" class="status" aria-live="polite"></div><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
  
@@ -753,6 +821,7 @@ hr {
     <div id="clownResults"></div>
     <div id="resultsList"></div>
     <div id="defensePanel"></div>
+<div id="tribunalSanction"></div>
   </div>
 
   <button class="secondary" id="verdictLeaveBtn">RETOUR À L'ACCUEIL</button>
@@ -765,6 +834,7 @@ const SUPABASE_URL="https://muccolkuugkznuuupnxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_ArgrcDXypuiO7eDuWf1Lpg_jDANGAr9";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentTrial=null,currentCode=null,refreshTimer=null,countdownTimer=null;
+let finishingTrial=false;
 let verdictCeremonyShown = false;
 let lastHammerAt = 0;
 
@@ -812,16 +882,30 @@ const themes={
  ressources:{name:"🔮 Gestion des ressources",description:"Sorts d'invocateur, ultimes, mana, rappels et gestion des ressources."}
 };
 const events={
- classic:["⚖️ Tribunal classique","Aucun effet spécial. Le tribunal fonctionne selon ses règles habituelles."],
- mystery:["🕵️ Accusation mystère","Les votes restent secrets. Les pseudos des votants sont remplacés par « Témoin anonyme » lors du verdict."],
- inverse:["🔄 Tribunal inversé","Le joueur qui reçoit le moins de votes remporte le tribunal."],
- double:["⚔️ Double peine","Les deux joueurs les plus accusés sont condamnés. Une égalité au seuil peut conduire à plus de deux condamnations."],
- express:["⏱️ Tribunal express","Le tribunal ne laisse que 60 secondes pour voter à partir de l'arrivée du cinquième participant."],
- recidiviste:["📁 Récidiviste","Le tribunal désigne un récidiviste parmi les participants. Cette désignation est prioritaire, mais les votes normaux déterminent le ou les joueurs condamnés."],
- decret:["📜 Décret présidentiel","Le président impose une règle spéciale : Silence, Témoin de dernière minute ou Dernière chance."],
- theme:["🎯 Procès à thème","Les accusations doivent respecter le thème imposé par le tribunal."],
- grace:["👑 Grâce présidentielle","Le président désigne un joueur protégé, qui ne peut recevoir aucun vote."],
- clown:["🤡 Erreur judiciaire : le Clown","Un joueur est désigné aléatoirement comme Clown. Les quatre autres décident s'il est coupable ou innocent et justifient leur verdict."]
+ classic:[
+  "⚖️ Tribunal classique",
+  "Le tribunal suit la procédure habituelle : premier vote, défense orale de l'accusé provisoire, puis vote final."
+ ],
+ mystery:[
+  "🕵️ Accusation mystère",
+  "Les votes restent secrets. Les pseudos des votants sont remplacés par « Témoin anonyme » dans les archives."
+ ],
+ recidiviste:[
+  "📁 Récidiviste",
+  "Le tribunal désigne automatiquement le joueur ayant le plus de condamnations définitives antérieures. En cas d'égalité, le choix est aléatoire."
+ ],
+ theme:[
+  "🎯 Procès à thème",
+  "Les accusations doivent respecter le thème imposé par le tribunal."
+ ],
+ grace:[
+  "👑 Grâce présidentielle",
+  "Un joueur est protégé par le président. Il ne peut être ciblé pendant aucun des scrutins."
+ ],
+ clown:[
+  "🤡 Erreur judiciaire : le Clown",
+  "Un joueur est désigné aléatoirement comme Clown. Les quatre autres décident s'il est coupable ou innocent."
+ ]
 };
 const decreeText={silence:"🤫 Silence : le président ne peut pas voter. Quatre votes suffisent.",witness_last:"👁️ Témoin de dernière minute : le président doit voter après les quatre autres participants.",last_chance:"⏳ Dernière chance : chaque participant peut modifier son vote une seule fois."};
 function eventName(d){return d.event_type==="theme"?(themes[d.event_theme]?.name||events.theme[0]):(events[d.event_type]?.[0]||events.classic[0])}
@@ -921,7 +1005,28 @@ async function copyInviteLink(){
      "Copie impossible. Voici le lien : "+link;
  }
 }
-function stopTimers(){clearInterval(refreshTimer);clearInterval(countdownTimer);refreshTimer=null;countdownTimer=null}
+function stopTimers(){
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer=null;
+  }
+
+  if(countdownTimer){
+    clearInterval(countdownTimer);
+    countdownTimer=null;
+  }
+}
+
+async function stopHammerChannel(){
+  const channel=hammerChannel;
+
+  hammerChannel=null;
+  hammerChannelReady=false;
+
+  if(channel){
+    await db.removeChannel(channel);
+  }
+}
 function showHammerEffect(){
   const fx=$("hammerFlash");fx.classList.remove("active");void fx.offsetWidth;fx.classList.add("active");
   setTimeout(()=>fx.classList.remove("active"),800);
@@ -952,8 +1057,7 @@ function playHammerSound(){
   noise.connect(filter);filter.connect(ng);ng.connect(ctx.destination);noise.start(now);
 }
 async function setupHammerChannel(code){
-  if(hammerChannel){await db.removeChannel(hammerChannel);hammerChannel=null;}
-  hammerChannelReady=false;
+  await stopHammerChannel();
   hammerChannel=db.channel("trial-hammer:"+code,{config:{broadcast:{self:true}}})
     .on("broadcast",{event:"hammer"},()=>{lastHammerAt = Date.now();showHammerEffect();playHammerSound();if(!audioEnabled)$("audioStatus").textContent="Un coup de marteau a retenti, mais ton son est désactivé. Clique sur « Activer le son ».";})
     .subscribe(status=>{hammerChannelReady=status==="SUBSCRIBED";});
@@ -969,7 +1073,30 @@ async function triggerHammer(){
   }catch(e){$("hammerStatus").textContent="Échec de la diffusion : "+(e.message||e);}
   finally{setTimeout(()=>{if($("hammerBtn"))$("hammerBtn").disabled=!currentTrial?.is_host;},900);}
 }
-async function enterTrial(code){verdictCeremonyShown=false;currentCode=code.toUpperCase();await setupHammerChannel(currentCode);hide("home");hide("history");hide("stats");show("court");$("defensePanel").innerHTML="";$("resultsList").innerHTML="";$("clownResults").innerHTML="";await refreshTrial();clearInterval(refreshTimer);refreshTimer=setInterval(refreshTrial,3000)}
+async function enterTrial(code){
+  stopTimers();
+  verdictCeremonyShown=false;
+  currentCode=code.toUpperCase();
+
+  await setupHammerChannel(currentCode);
+
+  hide("home");
+  hide("history");
+  hide("stats");
+  show("court");
+
+  $("defensePanel").innerHTML="";
+  $("resultsList").innerHTML="";
+  $("clownResults").innerHTML="";
+$("tribunalSanction").innerHTML="";
+
+  await refreshTrial();
+
+  // Ne relance pas le rafraîchissement si le procès est déjà terminé.
+  if(currentCode && currentTrial?.status!=="finished"){
+    refreshTimer=setInterval(refreshTrial,3000);
+  }
+}
 async function chooseProtectedPlayer(){
  const id=$("protectedSelect").value;if(!id)return alert("Choisis un joueur à protéger.");$("protectBtn").disabled=true;
  const {error}=await db.rpc("set_trial_protected_player",{p_trial_id:currentTrial.trial_id,p_protected_player_id:id});
@@ -990,97 +1117,410 @@ function renderClown(d){
  const can=d.status!=="finished"&&d.players?.length===5&&d.special_player_id!==d.my_player_id&&!d.my_has_clown_voted;
  if(can){show("clownVoteArea");$("clownVoteBtn").disabled=false;$("clownVoteStatus").textContent=""}else{hide("clownVoteArea");if(d.my_player_id===d.special_player_id)$("clownContent").innerHTML+='<p class="status">Tu es le Clown désigné : tu ne votes pas sur ton propre cas.</p>';else if(d.my_has_clown_voted)$("clownContent").innerHTML+='<p class="status">Ton verdict a été enregistré.</p>'}
 }
-function updateCountdown(d){
- const deadline=asDate(d.vote_deadline);if(d.event_type!=="express"||d.status==="finished"||!deadline){hide("timerPanel");clearInterval(countdownTimer);return}
- show("timerPanel");const tick=()=>{const left=Math.max(0,Math.ceil((deadline.getTime()-Date.now())/1000));$("countdown").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left===0)clearInterval(countdownTimer)};
- clearInterval(countdownTimer);tick();countdownTimer=setInterval(tick,500);
-}
-async function refreshTrial(){
- if(!currentCode)return;const {data:d,error}=await db.rpc("get_trial_state",{p_room_code:currentCode});if(error){$("trialStatus").textContent=error.message;return}currentTrial=d;
-const isHost = !!d.is_host;
 
-$("hostInviteTools").style.display = isHost ? "" : "none";
- $("codeDisplay").textContent=d.room_code;$("trialTitleDisplay").textContent=d.title||"Procès en cours";$("eventNameDisplay").textContent=eventName(d);$("eventDescriptionDisplay").innerHTML=eventDescription(d);
- const finished=d.status==="finished",players=d.players||[],gracePending=d.event_type==="grace"&&!d.protected_player_id,clown=d.event_type==="clown";
- updateCountdown(d);renderGrace(d,players);renderClown(d);
- $("trialStatus").textContent=finished?"PROCÈS TERMINÉ — VERDICT PRONONCÉ":players.length+"/5 participants — "+(clown?"Vote du Clown":gracePending?"En attente de la grâce présidentielle":d.my_has_voted?"Vote enregistré":"En attente de ton vote");
- $("playersList").innerHTML=players.map(p=>{let tag=p.id===d.my_player_id?"TOI":"PARTICIPANT";if(p.id===d.protected_player_id)tag="👑 PROTÉGÉ";if(p.id===d.special_player_id&&d.event_type==="recidiviste")tag="📁 RÉCIDIVISTE";if(p.id===d.special_player_id&&clown)tag="🤡 CLOWN";return `<div class="player"><span>${safe(p.seat)}. ${safe(p.nickname)}</span><span class="seat">${tag}</span></div>`}).join("");
- const sel=$("targetSelect"),old=sel.value;sel.innerHTML='<option value="">Choisir un joueur...</option>'+players.filter(p=>p.id!==d.my_player_id&&p.id!==d.protected_player_id).map(p=>`<option value="${p.id}">${safe(p.nickname)}</option>`).join("");if(players.some(p=>p.id===old&&p.id!==d.protected_player_id))sel.value=old;
+function updateCountdown(d){
+ const deadline=asDate(d.defense_deadline);
+ const serverNow=asDate(d.server_now);
+
+ if(
+  d.current_phase!=="defense" ||
+  d.status==="finished" ||
+  !deadline
+ ){
+  hide("timerPanel");
+  clearInterval(countdownTimer);
+  countdownTimer=null;
+  return;
+ }
+
+ show("timerPanel");
+
+ $("timerTitle").textContent="🛡️ Défense de l'accusé provisoire";
+ $("timerDescription").textContent=
+  "L'accusé dispose de 60 secondes pour présenter sa défense oralement.";
+
+ // Calcule le décalage entre l'horloge locale et celle du serveur.
+ const serverOffset=serverNow
+  ? serverNow.getTime()-Date.now()
+  : 0;
+
+ clearInterval(countdownTimer);
+
+ const tick=()=>{
+  const serverTime=Date.now()+serverOffset;
+
+  const left=Math.max(
+   0,
+   Math.ceil((deadline.getTime()-serverTime)/1000)
+  );
+
+  $("countdown").textContent=
+   String(Math.floor(left/60)).padStart(2,"0")
+   +":"
+   +String(left%60).padStart(2,"0");
+
+  if(left===0){
+   $("timerDescription").textContent=
+    "Temps écoulé. Passage au vote final en cours…";
+   clearInterval(countdownTimer);
+   countdownTimer=null;
+  }
+ };
+
+ tick();
+ countdownTimer=setInterval(tick,250);
+}
+
+
+async function refreshTrial(){
+  if(!currentCode)return;
+
+  const requestedCode=currentCode;
+
+  const {data:d,error}=await db.rpc("get_trial_state",{
+    p_room_code:requestedCode
+  });
+
+  // Ignore une réponse arrivée après avoir quitté ce procès.
+  if(currentCode!==requestedCode)return;
+
+  if(error){
+    $("trialStatus").textContent=error.message;
+    return;
+  }
+
+  currentTrial=d;
+
+const isHost=!!d.is_host;
+const finished=d.status==="finished";
+const players=d.players||[];
+const phase=d.current_phase||"first_vote";
+
+
+// Passage automatique au vote final après les 60 secondes
+const defenseDeadline=asDate(d.defense_deadline);
+const serverNow=asDate(d.server_now);
+
+if(
+ phase==="defense" &&
+ defenseDeadline &&
+ serverNow &&
+ serverNow.getTime()>=defenseDeadline.getTime() &&
+ !finishingTrial
+){
+ finishingTrial=true;
+
+ try{
+  const {error}=await db.rpc("advance_defense",{
+   p_trial_id:d.trial_id
+  });
+
+  if(error){
+   $("trialStatus").textContent=
+    "Erreur lors du passage au vote final : "+error.message;
+   return;
+  }
+
+  await refreshTrial();
+  return;
+
+ }finally{
+  finishingTrial=false;
+ }
+}
+
+ const clown=d.event_type==="clown";
+ const gracePending=d.event_type==="grace"&&!d.protected_player_id;
+
+ $("hostInviteTools").style.display=isHost?"":"none";
+
+ $("codeDisplay").textContent=d.room_code;
+ $("trialTitleDisplay").textContent=d.title||"Procès en cours";
+ $("eventNameDisplay").textContent=eventName(d);
+ $("eventDescriptionDisplay").innerHTML=eventDescription(d);
+
+ updateCountdown(d);
+ renderGrace(d,players);
+ renderClown(d);
+
+ // Liste des participants
+ $("playersList").innerHTML=players.map(p=>{
+  let tag=p.id===d.my_player_id?"TOI":"PARTICIPANT";
+
+  if(p.id===d.protected_player_id)tag="👑 PROTÉGÉ";
+  if(p.id===d.special_player_id&&d.event_type==="recidiviste")tag="📁 RÉCIDIVISTE";
+  if(p.id===d.special_player_id&&clown)tag="🤡 CLOWN";
+
+  return `<div class="player"><span>${safe(p.seat)}. ${safe(p.nickname)}</span><span class="seat">${tag}</span></div>`;
+ }).join("");
+
+ // Détermination des joueurs pouvant être ciblés
+ let eligiblePlayers=players.filter(p=>
+  p.id!==d.my_player_id&&
+  p.id!==d.protected_player_id
+ );
+
+ if(phase==="tie_break"){
+  const candidates=d.tie_break_candidates||[];
+
+  const candidateIds=candidates.map(c=>
+   typeof c==="string"?c:(c.player_id||c.id)
+  );
+
+  eligiblePlayers=eligiblePlayers.filter(p=>
+   candidateIds.includes(p.id)
+  );
+ }
+
+ const sel=$("targetSelect");
+ const old=sel.value;
+
+ const provisionalAccusedName=d.provisional_accused_nickname||"";
+ const isFinalVote=phase==="final_vote"&&!clown&&!!provisionalAccusedName;
+
+ sel.innerHTML=
+  '<option value="">Choisir un joueur...</option>'+
+  eligiblePlayers.map(p=>{
+   const isProvisionalAccused=isFinalVote&&p.nickname===provisionalAccusedName;
+   const label=safe(p.nickname)+(isProvisionalAccused?" (Accusé provisoire)":"");
+   return `<option value="${p.id}">${label}</option>`;
+  }).join("");
+
+ const accusedBanner=$("provisionalAccusedBanner");
+ if(isFinalVote){
+  accusedBanner.innerHTML=`ACCUSÉ PROVISOIRE<span>${safe(provisionalAccusedName)}</span>`;
+  show("provisionalAccusedBanner");
+ }else{
+  hide("provisionalAccusedBanner");
+  accusedBanner.textContent="";
+ }
+
+ if(eligiblePlayers.some(p=>p.id===old)){
+  sel.value=old;
+ }
+
+ // Statut général
+ const phaseLabels={
+  first_vote:"Premier vote",
+  tie_break:"Vote de départage",
+  defense:"Défense orale",
+  final_vote:"Vote final",
+  finished:"Procès terminé"
+ };
+
 if(finished){
+  stopTimers();
+
+  hide("court");
+  $("trialStatus").textContent="PROCÈS TERMINÉ — VERDICT PRONONCÉ";
+ }else if(clown){
+  $("trialStatus").textContent="Vote du Clown";
+ }else if(gracePending){
+  $("trialStatus").textContent="En attente de la grâce présidentielle";
+ }else if(phase==="defense"){
+  $("trialStatus").textContent=
+   "Défense orale de "+(d.provisional_accused_nickname||"l'accusé provisoire");
+ }else{
+  $("trialStatus").textContent=
+   players.length+"/5 participants — "+
+   (phaseLabels[phase]||"Procès en cours")+
+   (d.my_has_voted?" — Vote enregistré":" — En attente de ton vote");
+ }
+
+ // Procès terminé
+ if(finished){
   hide("court");
   show("verdictScreen");
 
   if(!verdictCeremonyShown){
-verdictCeremonyShown = true;
+   verdictCeremonyShown=true;
 
-if (Date.now() - lastHammerAt > 2500) {
-  showHammerEffect();
-  playHammerSound();
-}
-    if(clown){
-      showClownCeremony(d.clown_verdict, d.special_player_nickname);
-    }else{
-      showVerdictCeremony(
-  d.results || [],
-  d.trial_id || d.room_code,
-  d.event_type,
-  d.special_player_id
-);
-    }
+   // Ramener chaque participant en haut de page dès le verdict final.
+   window.scrollTo({top:0,behavior:"smooth"});
+
+   if(Date.now()-lastHammerAt>2500){
+    showHammerEffect();
+    playHammerSound();
+   }
+
+   if(clown){
+    showClownCeremony(d.clown_verdict,d.special_player_nickname);
+   }else{
+    showVerdictCeremony(
+     d.convicted_player_ids||[],
+     d.trial_id||d.room_code,
+     d.event_type,
+     d.special_player_id
+    );
+   }
   }
 
   if(clown){
-    $("resultsList").innerHTML="";
-    renderClownResults(
-      d.clown_results || [],
-      d.clown_verdict,
-      d.special_player_nickname
-    );
+   $("resultsList").innerHTML="";
+   renderClownResults(
+    d.clown_results||[],
+    d.clown_verdict,
+    d.special_player_nickname
+   );
   }else{
-    $("clownResults").innerHTML="";
-    renderResults(d.results || [], d.event_type);
+   $("clownResults").innerHTML="";
+   renderResults(d);
   }
 
-  renderDefense(d.my_can_defend, d.my_defense);
+  renderDefense(d.my_can_defend,d.my_defense);
+
+  const hasSanction = clown
+    ? d.clown_verdict === "guilty"
+    : (d.convicted_player_ids || []).length > 0;
+
+  $("tribunalSanction").innerHTML = hasSanction ? `
+    <div class="tribunal-sanction">
+      <div class="tribunal-sanction-title">
+        ⚖️ SANCTIONNÉ PAR LE TRIBUNAL ⚖️
+      </div>
+
+      <div class="tribunal-sanction-subtitle">
+        Votre sanction :
+      </div>
+
+      <div class="tribunal-sanction-text">
+        Lors de votre prochaine guerre, vous devrez écrire une lettre
+        d'excuses à vos compagnons.
+
+        <br><br>
+
+        Dire pardon ne suffira pas. Il faudra expier vos fautes à l'oral,
+        devant tout le monde, et être visible par tous.
+
+        <br><br>
+
+        Un véritable texte d'excuses, solennel, d'une durée minimale
+        de deux minutes. Vous aurez à le lire intégralement devant
+        vos compagnons.
+      </div>
+
+      <div class="tribunal-sanction-warning">
+        Bonne réflexion. En espérant ne pas vous retrouver à cette
+        place lors du prochain Tribunal, sous peine d'une sentence
+        plus élevée.
+      </div>
+    </div>
+  ` : "";
+
+  hide("reviseArea");
+  hide("hostPanel");
   return;
-}
- hide("verdictScreen");
-show("court");
- if(clown)hide("votingPanel");else{
-  show("votingPanel");const silence=d.event_type==="decret"&&d.event_rule==="silence"&&d.is_host,witness=d.event_type==="decret"&&d.event_rule==="witness_last"&&d.is_host,deadline=asDate(d.vote_deadline),expired=d.event_type==="express"&&deadline&&Date.now()>=deadline.getTime();
-  const disabled=gracePending||players.length!==5||d.my_has_voted||silence||expired||witness;$("voteBtn").disabled=!!disabled;$("targetSelect").disabled=!!disabled;$("reason").disabled=!!disabled;
-  $("votingInstructions").textContent=d.event_type==="mystery"?"Ton vote et ton identité de témoin resteront masqués jusqu'au verdict.":"Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.";
-  $("voteStatus").textContent=gracePending?"Les votes commenceront après le choix du joueur protégé.":players.length!==5?"En attente des cinq participants.":silence?"Décret Silence : le président ne peut pas voter.":witness?"Décret Témoin : tu peux préparer ton vote, mais le président doit voter après les quatre autres participants.":expired?"Le temps est écoulé. Le président peut rendre le verdict.":d.my_has_voted?"Ton vote est enregistré. Il reste secret.":"";
-  if(d.event_type==="decret"&&d.event_rule==="last_chance"&&d.my_has_voted&&!d.my_vote_revised){show("reviseArea");$("targetSelect").disabled=false;$("reason").disabled=false;$("reviseBtn").disabled=false;$("voteBtn").disabled=true;}else hide("reviseArea");
  }
-if(d.is_host){
+
+ hide("verdictScreen");
+ show("court");
+
+ // Affichage des zones selon la phase
+ if(clown){
+  hide("votingPanel");
+  hide("timerPanel");
+ }else if(phase==="defense"){
+  hide("votingPanel");
+  hide("reviseArea");
+  show("timerPanel");
+ }else{
+  hide("timerPanel");
+  show("votingPanel");
+  hide("reviseArea");
+
+  const votingPhase=[
+   "first_vote",
+   "tie_break",
+   "final_vote"
+  ].includes(phase);
+
+  const disabled=
+   !votingPhase||
+   gracePending||
+   players.length!==5||
+   d.my_has_voted||
+   eligiblePlayers.length===0;
+
+  $("voteBtn").disabled=disabled;
+  $("targetSelect").disabled=disabled;
+  $("reason").disabled=disabled;
+
+  if(phase==="first_vote"){
+   $("votingInstructions").textContent=
+    "Premier vote : désigne le joueur responsable de cette défaite et explique ton choix. Ton vote reste secret.";
+  }else if(phase==="tie_break"){
+   $("votingInstructions").textContent=
+    "Départage : vote uniquement pour l'un des joueurs à égalité. Ton vote reste secret.";
+  }else{
+   $("votingInstructions").textContent=
+    "Vote final : désigne le joueur que tu souhaites voir condamné. L'accusé provisoire peut également voter.";
+  }
+
+  $("voteStatus").textContent=
+   gracePending
+    ?"Les votes commenceront après le choix du joueur protégé."
+    :players.length!==5
+     ?"En attente des cinq participants."
+     :d.my_has_voted
+      ?"Ton vote est enregistré. Il reste secret."
+      :phase==="tie_break"
+       ?"Seuls les joueurs à égalité peuvent être ciblés."
+       :"";
+ }
+
+ // Panneau du président
+ if(isHost){
   show("hostPanel");
 
-  const deadline=asDate(d.vote_deadline);
   const voteCount=Number(d.vote_count||0);
   const clownCount=Number(d.clown_vote_count||0);
-  const playerCount=Array.isArray(d.players)?d.players.length:0;
-  const silence=d.event_type==="decret"&&d.event_rule==="silence";
+  const playerCount=players.length;
+  const deadline=asDate(d.defense_deadline);
+  const defenseExpired=
+  !!deadline &&
+  !!serverNow &&
+  serverNow.getTime()>=deadline.getTime();
 
-  const ready=clown
-    ? playerCount===5&&!!d.special_player_id&&clownCount===4
-    : d.event_type==="express"
-      ? playerCount===5&&!!deadline&&Date.now()>=deadline.getTime()&&voteCount>=1
-      : playerCount===5&&voteCount===(silence?4:5)&&(!gracePending||!!d.protected_player_id);
+  let ready=false;
+  let buttonLabel="EN ATTENTE DES VOTES";
+  let instructions="Le tribunal attend les participants.";
 
+  if(clown){
+   ready=playerCount===5&&!!d.special_player_id&&clownCount===4;
+   buttonLabel="PRONONCER LE VERDICT";
+   instructions=`Votes du Clown : ${clownCount}/4.`;
+  }else if(gracePending){
+   buttonLabel="EN ATTENTE DE LA GRÂCE";
+   instructions="Le président doit d'abord choisir le joueur protégé.";
+  }else if(phase==="first_vote"){
+   ready=playerCount===5&&voteCount===5;
+   buttonLabel="DÉSIGNER L'ACCUSÉ PROVISOIRE";
+   instructions=`Premier vote : ${voteCount}/5 votes déposés.`;
+  }else if(phase==="tie_break"){
+   ready=playerCount===5&&voteCount===5;
+   buttonLabel="VALIDER LE DÉPARTAGE";
+   instructions=`Vote de départage : ${voteCount}/5 votes déposés.`;
+  }else if(phase==="defense"){
+   ready=defenseExpired;
+   buttonLabel="PASSER AU VOTE FINAL";
+   instructions=defenseExpired
+    ?"La défense est terminée. Le président peut lancer le vote final."
+    :"L'accusé provisoire dispose de 60 secondes pour se défendre oralement.";
+  }else if(phase==="final_vote"){
+   ready=playerCount===5&&voteCount===5;
+   buttonLabel="PRONONCER LE VERDICT";
+   instructions=`Vote final : ${voteCount}/5 votes déposés.`;
+  }
+
+  $("finishBtn").textContent=buttonLabel;
   $("finishBtn").disabled=!ready;
+  $("hostInstructions").textContent=instructions;
 
-  $("hostInstructions").textContent=clown
-    ? `Votes du Clown : ${clownCount}/4.`
-    : d.event_type==="express"
-      ? !deadline||Date.now()<deadline.getTime()
-        ? "Le tribunal attend la fin des 60 secondes."
-        : `Votes reçus : ${voteCount}. Au moins un vote est nécessaire.`
-      : gracePending&&!d.protected_player_id
-        ? "Le président doit d'abord choisir le joueur protégé."
-        : `Votes déposés : ${voteCount}/${silence?4:5}.`;
-}else hide("hostPanel");
+ }else{
+  hide("hostPanel");
+ }
 }
+
 async function castVote(){
  const target=$("targetSelect").value,reason=$("reason").value.trim();if(!target)return alert("Choisis un joueur.");if(!reason)return alert("Une justification est obligatoire.");$("voteBtn").disabled=true;
  const {error}=await db.rpc("cast_vote",{p_trial_id:currentTrial.trial_id,p_target_id:target,p_reason:reason});if(error){alert(error.message);$("voteBtn").disabled=false;return}$("reason").value="";await refreshTrial();
@@ -1093,53 +1533,123 @@ async function reviseVote(){
  const target=$("targetSelect").value,reason=$("reason").value.trim();if(!target)return alert("Choisis le nouveau joueur à accuser.");if(!reason)return alert("Une nouvelle justification est obligatoire.");$("reviseBtn").disabled=true;
  const {error}=await db.rpc("revise_vote",{p_trial_id:currentTrial.trial_id,p_target_id:target,p_reason:reason});if(error){alert(error.message);$("reviseBtn").disabled=false;$("reviseStatus").textContent=error.message;return}$("reviseStatus").textContent="Ton vote a été modifié.";await refreshTrial();
 }
-async function finishTrial(){if(!confirm("Es-tu certain de vouloir révéler les votes et prononcer le verdict ?"))return;$("finishBtn").disabled=true;const {error}=await db.rpc("finish_trial",{p_trial_id:currentTrial.trial_id});if(error){alert(error.message);$("finishBtn").disabled=false;return}await refreshTrial()}
+async function finishTrial(){
+ if(finishingTrial)return;
+
+ if(!confirm("Es-tu certain de vouloir révéler les votes et prononcer le verdict ?"))return;
+
+ finishingTrial=true;
+ $("finishBtn").disabled=true;
+
+ try{
+  const {error}=await db.rpc("finish_trial",{
+   p_trial_id:currentTrial.trial_id
+  });
+
+  if(error){
+   alert(error.message);
+   $("finishBtn").disabled=false;
+   return;
+  }
+
+  await refreshTrial();
+
+ }finally{
+  finishingTrial=false;
+ }
+}
+
 function renderDefense(can,my){
- const p=$("defensePanel");if(my){p.innerHTML=`<div class="defense"><div class="defense-title">🛡️ Ta défense a été enregistrée</div><div class="defense-text">${safe(my)}</div></div>`;return}if(!can){p.innerHTML="";return}if($("defenseForm"))return;
- p.innerHTML=`<div class="result" id="defenseForm"><h3>🛡️ Présente ta défense</h3><p class="muted">Tu as reçu au moins un vote. Tu peux présenter ta défense une seule fois.</p><label>Ta déclaration (1000 caractères maximum)</label><textarea id="defenseInput" maxlength="1000" placeholder="Je souhaite apporter quelques précisions..."></textarea><div class="char-count"><span id="defenseCount">0</span>/1000</div><button id="defenseBtn">PRÉSENTER MA DÉFENSE</button><div id="defenseStatus" class="status"></div></div>`;
- $("defenseInput").oninput=()=>$("defenseCount").textContent=$("defenseInput").value.length;$("defenseBtn").onclick=submitDefense;
-}
-async function submitDefense(){
- const defense=$("defenseInput").value.trim();if(!defense)return alert("Ta défense ne peut pas être vide.");$("defenseBtn").disabled=true;
- const {error}=await db.rpc("submit_defense",{p_trial_id:currentTrial.trial_id,p_defense:defense});if(error){$("defenseStatus").textContent="Erreur : "+error.message;$("defenseBtn").disabled=false;return}$("defenseStatus").textContent="Défense enregistrée !";await refreshTrial();
-}
+ const p=$("defensePanel");
 
-function renderResults(results,type){
- const sorted=[...results].sort((a,b)=>Number(b.votes||0)-Number(a.votes||0));
-
- $("resultsList").innerHTML=sorted.map((r,i)=>`<div class="result"><h3>${i+1}. ${safe(r.nickname)}</h3><strong>${Number(r.votes||0)} vote(s)</strong>${(r.reasons||[]).map(x=>`<div class="reason"><span class="gold">${safe(x.voter)}</span> : ${safe(x.reason)}</div>`).join("")}${r.defense?`<div class="defense"><div class="defense-title">🛡️ Défense de ${safe(r.nickname)}</div><div class="defense-text">${safe(r.defense)}</div></div>`:Number(r.votes||0)>0?'<div class="muted" style="margin-top:10px">Aucune défense présentée.</div>':""}</div>`).join("");
-
- const arr=results.map(r=>({...r,v:Number(r.votes||0)}));
-
- if(!arr.length){
-  $("resultsList").innerHTML='<div class="status">Aucun résultat disponible.</div>';
+ // Conserver l'affichage des anciennes défenses écrites
+ if(my){
+  p.innerHTML=`
+   <div class="defense">
+    <div class="defense-title">🛡️ Défense enregistrée</div>
+    <div class="defense-text">${safe(my)}</div>
+   </div>
+  `;
   return;
  }
 
- if(type==="inverse"){
-  const min=Math.min(...arr.map(x=>x.v));
-  const w=arr.filter(x=>x.v===min);
-  $("resultsList").innerHTML+=`<div class="status">🔄 VAINQUEUR DU TRIBUNAL : ${w.map(x=>safe(x.nickname)).join(" / ")} — ${min} vote(s)</div>`;
- }
- else if(type==="double"){
-  const max=Math.max(...arr.map(x=>x.v));
-
-  if(max===0){
-   $("resultsList").innerHTML+='<div class="status">Aucune condamnation.</div>';
-  }else{
-   const levels=[...new Set(arr.map(x=>x.v))].sort((a,b)=>b-a);
-   const cutoff=levels[Math.min(1,levels.length-1)];
-   const w=arr.filter(x=>x.v>=cutoff);
-
-   $("resultsList").innerHTML+=`<div class="status">⚔️ DOUBLE PEINE — JOUEURS CONDAMNÉS : ${w.map(x=>safe(x.nickname)).join(" / ")}${w.length>2?" — Égalité au seuil de condamnation":""}</div>`;
-  }
- }
- else{
-  const max=Math.max(...arr.map(x=>x.v));
-  const w=arr.filter(x=>x.v===max);
-  $("resultsList").innerHTML+=max?`<div class="status">⚖️ ${w.length>1?"ÉGALITÉ AU TRIBUNAL":"JOUEUR CONDAMNÉ"} : ${w.map(x=>safe(x.nickname)).join(" / ")}</div>`:'<div class="status">Aucune condamnation.</div>';
- }
+ // Les nouveaux procès utilisent une défense orale
+ p.innerHTML="";
 }
+
+function renderResults(d){
+ const stages=[
+  {
+   key:"first_vote_results",
+   title:"⚖️ PREMIER VOTE"
+  },
+  {
+   key:"tie_break_results",
+   title:"⚖️ VOTE DE DÉPARTAGE"
+  },
+  {
+   key:"final_vote_results",
+   title:"⚖️ VOTE FINAL"
+  }
+ ];
+
+ const players=d.players||[];
+ const convictedIds=(d.convicted_player_ids||[]).map(p=>
+  typeof p==="string"?p:(p.player_id||p.id)
+ );
+
+ let html="";
+
+ stages.forEach(stage=>{
+  const results=d[stage.key]||[];
+
+  if(stage.key==="tie_break_results"&&!results.length){
+   return;
+  }
+
+  if(!results.length){
+   return;
+  }
+
+  const sorted=[...results].sort((a,b)=>
+   Number(b.votes||0)-Number(a.votes||0)
+  );
+
+  html+=`
+   <div class="result">
+    <h3>${stage.title}</h3>
+    ${sorted.map(r=>`
+     <div style="margin-top:12px">
+      <strong>${safe(r.nickname)}</strong>
+      <span class="gold">${Number(r.votes||0)} vote(s)</span>
+      ${(r.reasons||[]).map(x=>`
+       <div class="reason">
+        <span class="gold">${safe(x.voter)}</span> :
+        ${safe(x.reason)}
+       </div>
+      `).join("")}
+     </div>
+    `).join("")}
+   </div>
+  `;
+ });
+
+ const condemned=players.filter(p=>
+  convictedIds.some(id=>String(id)===String(p.id))
+ );
+
+ html+=`
+  <div class="status">
+   ⚖️ JOUEUR(S) CONDAMNÉ(S) :
+   ${condemned.length
+    ?condemned.map(p=>safe(p.nickname)).join(" / ")
+    :"Aucune condamnation enregistrée."}
+  </div>
+ `;
+
+ $("resultsList").innerHTML=html;
+}
+
 
 
 function getStableIndex(trialId, length, offset = 0) {
@@ -1153,43 +1663,30 @@ function getStableIndex(trialId, length, offset = 0) {
   return (Math.abs(hash) + offset) % length;
 }
 
-function showVerdictCeremony(players, trialId, type, specialPlayerId) {
-  const arr = players.map(p => ({
-    ...p,
-    v: Number(p.votes || 0)
-  }));
 
-  if (!arr.length) return;
+function showVerdictCeremony(convictedPlayerIds, trialId, type, specialPlayerId) {
+  const ids = (convictedPlayerIds || []).map(p =>
+    typeof p === "string" ? p : (p.player_id || p.id)
+  );
 
-  let condemned = [];
-  let title = "COUPABLE.";
+  const players = currentTrial?.players || [];
 
-  if (type === "inverse") {
-    const min = Math.min(...arr.map(p => p.v));
-    condemned = arr.filter(p => p.v === min);
-    title = "VAINQUEUR DU TRIBUNAL.";
-} else if (type === "double") {
-    const max = Math.max(...arr.map(p => p.v));
+  const condemned = players.filter(p =>
+    ids.some(id => String(id) === String(p.id))
+  );
 
-    if (max > 0) {
-      const levels = [...new Set(arr.map(p => p.v))]
-        .sort((a, b) => b - a);
-      const cutoff = levels[Math.min(1, levels.length - 1)];
-      condemned = arr.filter(p => p.v >= cutoff);
-    }
-  } else {
-    const max = Math.max(...arr.map(p => p.v));
-    if (max > 0) condemned = arr.filter(p => p.v === max);
-  }
-if (type === "recidiviste" &&
-    specialPlayerId != null &&
-    condemned.some(p => p.player_id != null &&
-      String(p.player_id) === String(specialPlayerId))) {
-  title = "RÉCIDIVISTE CONDAMNÉ.";
-}
   if (!condemned.length) {
     $("verdictCeremony").innerHTML = "";
     return;
+  }
+
+  let title = "COUPABLE.";
+
+  if (
+    type === "recidiviste" &&
+    condemned.some(p => String(p.id) === String(specialPlayerId))
+  ) {
+    title = "RÉCIDIVISTE CONDAMNÉ.";
   }
 
   const message = verdictMessages[
@@ -1204,22 +1701,25 @@ if (type === "recidiviste" &&
     <div class="verdict-ceremony">
       <div class="verdict-intro">LE TRIBUNAL A PARLÉ.</div>
       <div class="verdict-guilty">${title}</div>
+
       ${condemned.map(p => `
         <div class="verdict-player">${safe(p.nickname)}</div>
       `).join("")}
+
       <div class="verdict-message">
-        ${type === "inverse"
-  ? "Par décision du Tribunal Noxien, vous êtes déclaré vainqueur."
-  : "Par décision du Tribunal Noxien, vous êtes reconnu responsable de cette défaite."}
+        Par décision du Tribunal Noxien, vous êtes reconnu responsable de cette défaite.
         <br><br>${message}
       </div>
+
       <div class="verdict-sentence">
-  ${type === "inverse" ? "VOTRE HONNEUR EST RESTAURÉ." : "VOTRE HONNEUR EST RETIRÉ."}
-</div>
+        VOTRE HONNEUR EST RETIRÉ.
+      </div>
+
       <div class="verdict-final">${finalMessage}</div>
     </div>
   `;
 }
+
 
 function showClownCeremony(verdict, name) {
   const result = clownCeremonyMessages[verdict] || clownCeremonyMessages.no_contest;
@@ -1241,27 +1741,229 @@ function renderClownResults(votes,verdict,name){
  const labels={guilty:"COUPABLE",innocent:"INNOCENT",no_contest:"ÉGALITÉ — AUCUN VERDICT"};
  $("clownResults").innerHTML=`<div class="event-card"><div class="event-name">🤡 Verdict du Clown : ${safe(labels[verdict]||"NON RENSEIGNÉ")}</div><div class="event-description">Joueur désigné : <strong>${safe(name||"Clown")}</strong></div></div>`+votes.map(v=>`<div class="result"><strong>${safe(v.voter||"Témoin")}</strong> — ${v.verdict==="guilty"?"Coupable":"Innocent"}<div class="reason">${safe(v.argument)}</div></div>`).join("");
 }
+
 async function openHistory(){
- stopTimers();currentCode=null;currentTrial=null;hide("home");hide("court");hide("stats");show("history");$("historyList").innerHTML='<div class="status">Chargement des archives...</div>';
- const {data,error}=await db.rpc("get_trial_history");if(error){$("historyList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';return}if(!data?.length){$("historyList").innerHTML='<div class="status">Aucun procès terminé pour le moment.</div>';return}
- $("historyList").innerHTML=data.map(t=>`<div class="result"><h3>${safe(t.title||"Procès sans titre")}</h3><div class="muted">Code : ${safe(t.room_code)}</div><div class="muted">${new Date(t.created_at).toLocaleDateString("fr-FR")}</div><div class="event-card"><div class="event-name">${safe(eventName(t))}</div><div class="event-description">${eventDescription(t)}</div>${t.protected_player_nickname?`<p class="muted">👑 Joueur protégé : ${safe(t.protected_player_nickname)}</p>`:""}${t.special_player_nickname?`<p class="muted">Joueur désigné : ${safe(t.special_player_nickname)}</p>`:""}</div><hr>${(t.players||[]).map(p=>`<div class="player"><span>${safe(p.nickname)}</span><strong>${Number(p.votes_received||0)} vote(s)</strong></div>${p.defense?`<div class="defense"><div class="defense-title">🛡️ Défense de ${safe(p.nickname)}</div><div class="defense-text">${safe(p.defense)}</div></div>`:""}`).join("")}${t.event_type==="clown"?`<h3>Verdicts des témoins</h3><p class="status">Résultat : ${safe(({guilty:"Coupable",innocent:"Innocent",no_contest:"Égalité — aucun verdict"})[t.clown_verdict]||"Non renseigné")}</p>${(t.clown_votes||[]).map(v=>`<div class="reason"><strong>${safe(v.voter)}</strong> — ${v.verdict==="guilty"?"Coupable":"Innocent"} : ${safe(v.argument)}</div>`).join("")}`:`<h3>Les témoignages</h3>${(t.votes||[]).map(v=>`<div class="reason"><span class="gold">${safe(v.voter)}</span> a accusé <strong>${safe(v.target)}</strong> : ${safe(v.reason)}</div>`).join("")}`}</div>`).join("");
+  stopTimers();
+  currentCode=null;
+  currentTrial=null;
+  await stopHammerChannel();
+
+  hide("home");
+  hide("court");
+  hide("stats");
+  show("history");
+
+  $("historyList").innerHTML =
+    '<div class="status">Chargement des archives...</div>';
+
+  const { data, error } = await db.rpc("get_trial_history");
+
+  if (error) {
+    $("historyList").innerHTML =
+      '<div class="status">Erreur : ' + safe(error.message) + '</div>';
+    return;
+  }
+
+  if (!data?.length) {
+    $("historyList").innerHTML =
+      '<div class="status">Aucun procès terminé pour le moment.</div>';
+    return;
+  }
+
+  $("historyList").innerHTML = data.map(t => {
+
+    const players = (t.players || []).map(p => `
+      <div class="result">
+        <div class="player">
+          <strong>${safe(p.nickname)}</strong>
+          ${p.is_convicted
+            ? '<span class="gold">⚖️ CONDAMNÉ</span>'
+            : '<span class="muted">Non condamné</span>'}
+        </div>
+
+        <div class="muted">
+          Premier vote : ${Number(p.first_vote_received || 0)} voix
+        </div>
+        <div class="muted">
+          Départage : ${Number(p.tie_break_received || 0)} voix
+        </div>
+        <div class="muted">
+          Vote final : ${Number(p.final_vote_received || 0)} voix
+        </div>
+
+        ${p.defense ? `
+          <div class="defense">
+            <div class="defense-title">
+              🛡️ Défense de ${safe(p.nickname)}
+            </div>
+            <div class="defense-text">${safe(p.defense)}</div>
+          </div>
+        ` : ""}
+      </div>
+    `).join("");
+
+    const stages = [
+      ["first_vote", "🗳️ Premier vote"],
+      ["tie_break", "⚖️ Vote de départage"],
+      ["final_vote", "🔨 Vote final"],
+      ["legacy", "📜 Ancien scrutin"]
+    ];
+
+    const testimonies = stages.map(([stage, label]) => {
+      const votes = (t.votes || []).filter(v => v.vote_stage === stage);
+
+      if (!votes.length) return "";
+
+      return `
+        <h3>${label}</h3>
+        ${votes.map(v => `
+          <div class="reason">
+            <span class="gold">${safe(v.voter || "Témoin")}</span>
+            a accusé <strong>${safe(v.target)}</strong> :
+            ${safe(v.reason)}
+          </div>
+        `).join("")}
+      `;
+    }).join("");
+
+    const clownSection = t.event_type === "clown" ? `
+      <h3>🤡 Verdict des témoins</h3>
+      <p class="status">
+        Résultat :
+        ${safe({
+          guilty: "Coupable",
+          innocent: "Innocent",
+          no_contest: "Égalité — aucun verdict"
+        }[t.clown_verdict] || "Non renseigné")}
+      </p>
+
+      ${(t.clown_votes || []).map(v => `
+        <div class="reason">
+          <strong>${safe(v.voter || "Témoin")}</strong> —
+          ${v.verdict === "guilty" ? "Coupable" : "Innocent"} :
+          ${safe(v.argument)}
+        </div>
+      `).join("")}
+    ` : `
+      <h3>Les témoignages</h3>
+      ${testimonies || '<p class="muted">Aucun témoignage disponible.</p>'}
+    `;
+
+    return `
+      <div class="result">
+        <h3>${safe(t.title || "Procès sans titre")}</h3>
+
+        <div class="muted">
+          Code : ${safe(t.room_code)}
+        </div>
+        <div class="muted">
+          ${new Date(t.created_at).toLocaleDateString("fr-FR")}
+        </div>
+
+        <div class="event-card">
+          <div class="event-name">${safe(eventName(t))}</div>
+          <div class="event-description">${eventDescription(t)}</div>
+
+          ${t.protected_player_nickname ? `
+            <p class="muted">
+              👑 Joueur protégé :
+              ${safe(t.protected_player_nickname)}
+            </p>
+          ` : ""}
+
+          ${t.special_player_nickname ? `
+            <p class="muted">
+              Joueur désigné :
+              ${safe(t.special_player_nickname)}
+            </p>
+          ` : ""}
+        </div>
+
+        <hr>
+
+        <h3>📋 Résultat des joueurs</h3>
+        ${players}
+
+        ${clownSection}
+      </div>
+    `;
+  }).join("");
 }
+
+
 async function openStats(){
- stopTimers();currentCode=null;currentTrial=null;hide("home");hide("court");hide("history");show("stats");$("statsList").innerHTML='<div class="status">Calcul du classement...</div>';
- const {data,error}=await db.rpc("get_player_stats");if(error){$("statsList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';return}if(!data?.length){$("statsList").innerHTML='<div class="status">Aucune statistique disponible pour le moment.</div>';return}
- $("statsList").innerHTML=data.map((p,i)=>`<div class="result" style="${i===0?'border:2px solid #d5ae65;background:linear-gradient(135deg,#33280c,#171717);box-shadow:0 0 18px rgba(213,174,101,0.3);':''}"><h3>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"⚖️"} ${safe(p.nickname)}</h3>${i===0?'<div style="color:#d5ae65;font-weight:bold;letter-spacing:2px;margin-bottom:12px;">👑 ENNEMI PUBLIC N°1 👑</div>':""}<div class="player"><span>Procès disputés</span><strong>${Number(p.trials_played||0)}</strong></div><div class="player"><span>Votes reçus</span><strong>${Number(p.votes_received||0)}</strong></div><div class="player"><span>Taux d'accusation</span><strong>${Number(p.accusation_rate||0)} %</strong></div></div>`).join("");
+  stopTimers();
+  currentCode=null;
+  currentTrial=null;
+  await stopHammerChannel();
+
+ hide("home");
+ hide("court");
+ hide("history");
+ show("stats");
+
+ $("statsList").innerHTML='<div class="status">Calcul du classement...</div>';
+
+ const {data,error}=await db.rpc("get_player_stats");
+
+ if(error){
+  $("statsList").innerHTML='<div class="status">Erreur : '+safe(error.message)+'</div>';
+  return;
+ }
+
+ if(!data?.length){
+  $("statsList").innerHTML='<div class="status">Aucune statistique disponible pour le moment.</div>';
+  return;
+ }
+
+ $("statsList").innerHTML=data.map((p,i)=>`
+  <div class="result" style="${i===0?'border:2px solid #d5ae65;background:linear-gradient(135deg,#33280c,#171717);box-shadow:0 0 18px rgba(213,174,101,0.3);':''}">
+   <h3>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"⚖️"} ${safe(p.nickname)}</h3>
+
+   ${i===0?'<div style="color:#d5ae65;font-weight:bold;letter-spacing:2px;margin-bottom:12px;">👑 ENNEMI PUBLIC N°1 👑</div>':""}
+
+   <div class="player">
+    <span>Procès disputés</span>
+    <strong>${Number(p.trials_played||0)}</strong>
+   </div>
+
+   <div class="player">
+    <span>Votes reçus au verdict</span>
+    <strong>${Number(p.votes_received||0)}</strong>
+   </div>
+
+   <div class="player">
+    <span>Taux d'accusation</span>
+    <strong>${Number(p.accusation_rate||0)} %</strong>
+   </div>
+
+   <div class="player">
+    <span>Condamnations définitives</span>
+    <strong>${Number(p.convictions||0)}</strong>
+   </div>
+
+   <div class="player">
+    <span>Taux de culpabilité</span>
+    <strong>${Number(p.conviction_rate||0)} %</strong>
+   </div>
+  </div>
+ `).join("");
 }
-$("createBtn").onclick=createTrial;$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;$("hammerBtn").onclick=triggerHammer;$("audioEnableBtn").onclick=enableCourtAudio;
+
+$("createBtn").onclick=createTrial;
+$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;$("hammerBtn").onclick=triggerHammer;$("audioEnableBtn").onclick=enableCourtAudio;
 $("backStatsBtn").onclick=()=>{hide("stats");show("home")};$("backHomeBtn").onclick=()=>{hide("history");show("home")};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);$("copyBtn").textContent="CODE COPIÉ !"}catch{alert("Impossible de copier le code automatiquement.")}};
 $("joinInviteBtn").onclick=joinInvitedTrial;
 $("copyLinkBtn").onclick=copyInviteLink;
-function leaveTrial(){
+async function leaveTrial(){
   stopTimers();
-  if(hammerChannel){db.removeChannel(hammerChannel);hammerChannel=null;}
-  hammerChannelReady=false;
+
   currentCode=null;
   currentTrial=null;
+
+  await stopHammerChannel();
+
   hide("court");
   hide("verdictScreen");
   show("home");
