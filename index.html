@@ -810,7 +810,6 @@ hr {
  <div class="panel hidden" id="gracePanel"><h2>👑 Grâce présidentielle</h2><div id="graceContent"></div></div>
  <div class="panel hidden" id="clownPanel"><h2>🤡 Erreur judiciaire : le Clown</h2><div id="clownContent"></div><div id="clownVoteArea" class="hidden"><label>Ton verdict</label><select id="clownVerdict"><option value="">Choisir...</option><option value="guilty">Coupable</option><option value="innocent">Innocent</option></select><label>Ton argument (obligatoire)</label><textarea id="clownArgument" maxlength="1000" placeholder="Explique pourquoi le Clown mérite — ou non — cette désignation."></textarea><button id="clownVoteBtn">DÉPOSER MON VERDICT</button><div id="clownVoteStatus" class="status"></div></div></div>
  <div class="panel" id="votingPanel"><h2>🗳️ Ton vote secret</h2><div id="provisionalAccusedBanner" class="provisional-accused-banner hidden"></div><p class="muted" id="votingInstructions">Désigne le joueur responsable de cette défaite et explique ton choix. Ton vote restera secret jusqu'au verdict.</p><label>Qui est responsable ?</label><select id="targetSelect"><option value="">Choisir un joueur...</option></select><label>Ta justification</label><textarea id="reason" maxlength="500" placeholder="Expose les faits, les erreurs et les preuves..."></textarea><button id="voteBtn">VALIDER MON VOTE</button><div id="voteStatus" class="status"></div>
- <div id="reviseArea" class="hidden"><hr><h3>⚖️ Dernière chance</h3><p class="muted">Le décret t'autorise à modifier ton vote une seule fois.</p><button class="secondary" id="reviseBtn">MODIFIER MON VOTE</button><div id="reviseStatus" class="status"></div></div></div>
  <div class="panel hidden" id="hostPanel"><h2>⚖️ Décision du président</h2><p class="muted" id="hostInstructions">Le créateur du procès peut clôturer le vote lorsque les conditions sont réunies.</p><button id="hammerBtn">🔨 COUP DE MARTEAU</button><p class="muted">Diffuse un coup de marteau sonore à tous les participants connectés à ce procès.</p><div id="hammerStatus" class="status" aria-live="polite"></div><button id="finishBtn">RENDRE LE VERDICT</button><div id="finishStatus" class="status"></div></div>
  
  </section>
@@ -907,12 +906,12 @@ const events={
   "Un joueur est désigné aléatoirement comme Clown. Les quatre autres décident s'il est coupable ou innocent."
  ]
 };
-const decreeText={silence:"🤫 Silence : le président ne peut pas voter. Quatre votes suffisent.",witness_last:"👁️ Témoin de dernière minute : le président doit voter après les quatre autres participants.",last_chance:"⏳ Dernière chance : chaque participant peut modifier son vote une seule fois."};
+
 function eventName(d){return d.event_type==="theme"?(themes[d.event_theme]?.name||events.theme[0]):(events[d.event_type]?.[0]||events.classic[0])}
+
 function eventDescription(d){
  let s=events[d.event_type]?.[1]||events.classic[1];
  if(d.event_type==="theme"&&themes[d.event_theme])s+="<br><br><strong>"+safe(themes[d.event_theme].name)+"</strong> — "+safe(themes[d.event_theme].description);
- if(d.event_type==="decret"&&d.event_rule)s+="<br><br><strong>"+safe(decreeText[d.event_rule]||d.event_rule)+"</strong>";
  return s;
 }
 async function start(){
@@ -1407,7 +1406,7 @@ if(finished){
     </div>
   ` : "";
 
-  hide("reviseArea");
+  
   hide("hostPanel");
   return;
  }
@@ -1421,12 +1420,10 @@ if(finished){
   hide("timerPanel");
  }else if(phase==="defense"){
   hide("votingPanel");
-  hide("reviseArea");
   show("timerPanel");
  }else{
   hide("timerPanel");
   show("votingPanel");
-  hide("reviseArea");
 
   const votingPhase=[
    "first_vote",
@@ -1529,10 +1526,7 @@ async function castClownVote(){
  const verdict=$("clownVerdict").value,argument=$("clownArgument").value.trim();if(!verdict)return alert("Choisis coupable ou innocent.");if(!argument)return alert("Ton argument est obligatoire.");$("clownVoteBtn").disabled=true;
  const {error}=await db.rpc("cast_clown_vote",{p_trial_id:currentTrial.trial_id,p_verdict:verdict,p_argument:argument});if(error){alert(error.message);$("clownVoteBtn").disabled=false;return}$("clownArgument").value="";await refreshTrial();
 }
-async function reviseVote(){
- const target=$("targetSelect").value,reason=$("reason").value.trim();if(!target)return alert("Choisis le nouveau joueur à accuser.");if(!reason)return alert("Une nouvelle justification est obligatoire.");$("reviseBtn").disabled=true;
- const {error}=await db.rpc("revise_vote",{p_trial_id:currentTrial.trial_id,p_target_id:target,p_reason:reason});if(error){alert(error.message);$("reviseBtn").disabled=false;$("reviseStatus").textContent=error.message;return}$("reviseStatus").textContent="Ton vote a été modifié.";await refreshTrial();
-}
+
 async function finishTrial(){
  if(finishingTrial)return;
 
@@ -1951,7 +1945,7 @@ async function openStats(){
 }
 
 $("createBtn").onclick=createTrial;
-$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("reviseBtn").onclick=reviseVote;$("finishBtn").onclick=finishTrial;$("hammerBtn").onclick=triggerHammer;$("audioEnableBtn").onclick=enableCourtAudio;
+$("joinBtn").onclick=joinTrial;$("statsBtn").onclick=openStats;$("historyBtn").onclick=openHistory;$("voteBtn").onclick=castVote;$("clownVoteBtn").onclick=castClownVote;$("finishBtn").onclick=finishTrial;$("hammerBtn").onclick=triggerHammer;$("audioEnableBtn").onclick=enableCourtAudio;	
 $("backStatsBtn").onclick=()=>{hide("stats");show("home")};$("backHomeBtn").onclick=()=>{hide("history");show("home")};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);$("copyBtn").textContent="CODE COPIÉ !"}catch{alert("Impossible de copier le code automatiquement.")}};
 $("joinInviteBtn").onclick=joinInvitedTrial;
